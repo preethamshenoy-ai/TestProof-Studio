@@ -1,0 +1,453 @@
+using System.Collections.ObjectModel;
+using System.Drawing;
+using System.IO;
+using System.Text.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
+using TestProofStudio.App.Services;
+using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Services;
+
+namespace TestProofStudio.App.ViewModels;
+
+public sealed partial class MainViewModel : ObservableObject
+{
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    private readonly AppPaths _paths;
+    private readonly SqliteSessionRepository _repository;
+    private readonly ScreenCaptureService _captureService;
+    private readonly GlobalHotkeyManager _hotkeyManager;
+    private readonly ExcelWorkbookService _excelService = new();
+    private readonly EvidencePackageService _exportService = new();
+
+    public MainViewModel(
+        AppPaths paths,
+        SqliteSessionRepository repository,
+        ScreenCaptureService captureService,
+        GlobalHotkeyManager hotkeyManager)
+    {
+        _paths = paths;
+        _repository = repository;
+        _captureService = captureService;
+        _hotkeyManager = hotkeyManager;
+    }
+
+    public AppPaths Paths => _paths;
+    public SqliteSessionRepository Repository => _repository;
+    public ExcelWorkbookService ExcelService => _excelService;
+    public EvidencePackageService ExportService => _exportService;
+    public ScreenCaptureService CaptureService => _captureService;
+
+    public ObservableCollection<TestCaseRowViewModel> AllTestCases { get; } = [];
+    public ObservableCollection<TestCaseRowViewModel> FilteredTestCases { get; } = [];
+    public ObservableCollection<TestSession> RecentSessions { get; } = [];
+
+    [ObservableProperty] private TestSession? _currentSession;
+    [ObservableProperty] private ColumnMapping _currentMapping = new();
+    [ObservableProperty] private TestCaseRowViewModel? _selectedTestCase;
+    [ObservableProperty] private ScreenshotCapture? _selectedCapture;
+    [ObservableProperty] private AppSettings _settings = new();
+    [ObservableProperty] private LicenseInfo _license = new();
+
+    [ObservableProperty] private string _searchQuery = string.Empty;
+    [ObservableProperty] private string _statusFilter = "All";
+    [ObservableProperty] private string _statusBarMessage = "Ready — Offline NDA Mode (zero cloud uploads)";
+    [ObservableProperty] private bool _isBusy;
+
+    public event Action? TrialLimitReachedRequested;
+    public event Action<ScreenshotCapture?>? SelectedCaptureChangedForCanvas;
+
+    public bool HasActiveSession => CurrentSession is not null;
+    public int TotalCount => AllTestCases.Count;
+    public int PassCount => AllTestCases.Count(t => t.Status == TestStatus.Pass);
+    public int FailCount => AllTestCases.Count(t => t.Status == TestStatus.Fail);
+    public int BlockedCount => AllTestCases.Count(t => t.Status == TestStatus.Blocked);
+    public int NotRunCount => AllTestCases.Count(t => t.Status == TestStatus.NotRun);
+    public int CompletedCount => PassCount + FailCount + BlockedCount;
+    public double ProgressPercent => TotalCount == 0 ? 0 : Math.Round(CompletedCount * 100.0 / TotalCount, 1);
+
+    public string SessionTitle => CurrentSession?.Name ?? "No Workbook Loaded";
+    public string SessionSubtitle => CurrentSession is null
+        ? "Import a client Excel workbook or load the SAP UAT sample to begin"
+        : $"{(string.IsNullOrWhiteSpace(CurrentSession.ClientName) ? "Client UAT" : CurrentSession.ClientName)} • {CurrentSession.EnvironmentName} • Tester: {CurrentSession.TesterId}";
+
+    public string HotkeyLabel => $"{Settings.HotkeyModifiers}+{Settings.HotkeyKey}";
+
+    public string LicenseBadgeText => License.Tier switch
+    {
+        LicenseTier.Founding => "Founding License",
+        LicenseTier.Single => "Pro Single License",
+        LicenseTier.Team5Seat => "Team 5-Seat License",
+        _ => $"Free Trial ({Math.Min(TotalCount, TrialAndLicenseService.TrialLimit)}/{TrialAndLicenseService.TrialLimit} cases)"
+    };
+
+    public string LicenseBadgeBg => License.IsLicensed ? "#064E3B" : "#1E3A5F";
+    public string LicenseBadgeFg => License.IsLicensed ? "#34D399" : "#38BDF8";
+
+    partial void OnSearchQueryChanged(string value) => ApplyFilter();
+    partial void OnStatusFilterChanged(string value) => ApplyFilter();
+
+    partial void OnSelectedTestCaseChanged(TestCaseRowViewModel? value)
+    {
+        if (value is not null && CurrentSession is not null)
+        {
+            CurrentSession.LastActiveTestCaseId = value.Id;
+            _ = _repository.UpsertSessionAsync(CurrentSession);
+        }
+
+        SelectedCapture = value?.Captures.FirstOrDefault();
+    }
+
+    partial void OnSelectedCaptureChanged(ScreenshotCapture? value)
+    {
+        SelectedCaptureChangedForCanvas?.Invoke(value);
+    }
+
+    public async Task InitializeAsync()
+    {
+        Settings = await _repository.LoadSettingsAsync();
+        License = await _repository.LoadLicenseAsync();
+
+        await RefreshRecentSessionsAsync();
+
+        // Automatic SQLite session recovery on startup
+        var recent = await _repository.GetMostRecentSessionAsync();
+        if (recent is not null)
+        {
+            await LoadSessionByIdAsync(recent.Id);
+            StatusBarMessage = $"Recovered last session: {recent.Name} ({TotalCount} steps)";
+        }
+        else
+        {
+            NotifyDashboardMetrics();
+        }
+    }
+
+    public async Task RefreshRecentSessionsAsync()
+    {
+        var list = await _repository.GetAllSessionsAsync();
+        RecentSessions.Clear();
+        foreach (var s in list)
+        {
+            RecentSessions.Add(s);
+        }
+    }
+
+    public async Task LoadSessionByIdAsync(string sessionId)
+    {
+        var loaded = await _repository.LoadFullSessionAsync(sessionId);
+        if (loaded is null) return;
+
+        var (session, items) = loaded.Value;
+        CurrentSession = session;
+        CurrentMapping = DeserializeMapping(session.ColumnMappingJson);
+
+        AllTestCases.Clear();
+        foreach (var item in items)
+        {
+            AllTestCases.Add(new TestCaseRowViewModel(item));
+        }
+
+        ApplyFilter();
+
+        var restoreTarget = AllTestCases.FirstOrDefault(t => t.Id == session.LastActiveTestCaseId)
+                            ?? AllTestCases.FirstOrDefault(t => t.Status == TestStatus.NotRun)
+                            ?? AllTestCases.FirstOrDefault();
+        SelectedTestCase = restoreTarget;
+
+        NotifyDashboardMetrics();
+    }
+
+    public async Task ImportNewSessionAsync(string sourceWorkbookPath, string sessionName, string clientName, string envName, string testerId, ColumnMapping mapping)
+    {
+        var sessionId = Guid.NewGuid().ToString("N");
+        var workingCopyPath = Path.Combine(_paths.WorkbooksDirectory, $"{sessionId}_{Path.GetFileName(sourceWorkbookPath)}");
+        File.Copy(sourceWorkbookPath, workingCopyPath, overwrite: true);
+
+        var session = new TestSession
+        {
+            Id = sessionId,
+            Name = string.IsNullOrWhiteSpace(sessionName) ? Path.GetFileNameWithoutExtension(sourceWorkbookPath) : sessionName.Trim(),
+            ClientName = clientName.Trim(),
+            EnvironmentName = string.IsNullOrWhiteSpace(envName) ? "UAT" : envName.Trim(),
+            TesterId = string.IsNullOrWhiteSpace(testerId) ? Settings.DefaultTesterId : testerId.Trim(),
+            SourceWorkbookPath = sourceWorkbookPath,
+            WorkingWorkbookPath = workingCopyPath,
+            ColumnMappingJson = JsonSerializer.Serialize(mapping, JsonOptions),
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow
+        };
+
+        var items = _excelService.ImportTestCases(workingCopyPath, mapping, sessionId, session.TesterId);
+        await _repository.SaveSessionAsync(session, items);
+        await RefreshRecentSessionsAsync();
+        await LoadSessionByIdAsync(sessionId);
+        StatusBarMessage = $"Imported {items.Count} test steps from {Path.GetFileName(sourceWorkbookPath)}";
+    }
+
+    public async Task LoadSampleWorkbookAsync()
+    {
+        var samplePath = Path.Combine(_paths.WorkbooksDirectory, "Sample_SAP_OTC_UAT_Workbook.xlsx");
+        SampleWorkbookGenerator.CreateSampleWorkbook(samplePath);
+        var previews = _excelService.InspectWorkbook(samplePath);
+        var firstSheet = previews.First();
+
+        await ImportNewSessionAsync(
+            samplePath,
+            "SAP S/4HANA Order-to-Cash UAT",
+            "Northwind Manufacturing Ltd.",
+            "S4H-QAS-200",
+            Settings.DefaultTesterId,
+            firstSheet.SuggestedMapping);
+    }
+
+    public async Task SetVerdictAsync(TestStatus status)
+    {
+        if (SelectedTestCase is null || CurrentSession is null) return;
+
+        if (!TrialAndLicenseService.CanExecuteOrExportIndex(License, SelectedTestCase.DisplayOrder))
+        {
+            StatusBarMessage = "Free trial covers 10 test cases. Activate a license key to execute step 11+.";
+            TrialLimitReachedRequested?.Invoke();
+            return;
+        }
+
+        SelectedTestCase.Status = status;
+        SelectedTestCase.ExecutedAt = DateTimeOffset.UtcNow;
+        SelectedTestCase.TesterId = CurrentSession.TesterId;
+
+        await _repository.UpsertTestCaseAsync(SelectedTestCase.Model);
+        NotifyDashboardMetrics();
+        StatusBarMessage = $"Marked {SelectedTestCase.TestCaseId} Step {SelectedTestCase.StepNumber} as {status.ToDisplayString()}";
+
+        if (Settings.AutoAdvanceOnPass && status == TestStatus.Pass)
+        {
+            SelectNextStep();
+        }
+    }
+
+    public async Task SaveCurrentStepDetailsAsync()
+    {
+        if (SelectedTestCase is null) return;
+        await _repository.UpsertTestCaseAsync(SelectedTestCase.Model);
+    }
+
+    public async Task<ScreenshotCapture?> CaptureForSelectedStepAsync(CaptureMode mode, Rectangle? explicitRegion = null)
+    {
+        if (SelectedTestCase is null || CurrentSession is null)
+        {
+            StatusBarMessage = "Import or select a test step before capturing screenshots.";
+            return null;
+        }
+
+        if (!TrialAndLicenseService.CanExecuteOrExportIndex(License, SelectedTestCase.DisplayOrder))
+        {
+            StatusBarMessage = "Free trial covers 10 test cases. Activate a license key to capture for step 11+.";
+            TrialLimitReachedRequested?.Invoke();
+            return null;
+        }
+
+        try
+        {
+            IsBusy = true;
+            var nextSeq = SelectedTestCase.Captures.Count + 1;
+            var totalCaptures = AllTestCases.Sum(t => t.Captures.Count) + 1;
+            var evidenceCode = $"EV-{totalCaptures:000}";
+
+            var capture = await _captureService.CaptureAsync(
+                mode,
+                CurrentSession.Id,
+                SelectedTestCase.Id,
+                evidenceCode,
+                nextSeq,
+                CurrentSession.TesterId,
+                Settings.StampMetadataWatermark,
+                explicitRegion);
+
+            SelectedTestCase.Model.Captures.Add(capture);
+            SelectedTestCase.Captures.Add(capture);
+            SelectedTestCase.NotifyCapturesChanged();
+
+            if (!SelectedTestCase.ExecutedAt.HasValue)
+            {
+                SelectedTestCase.ExecutedAt = capture.CapturedAt;
+                SelectedTestCase.TesterId = CurrentSession.TesterId;
+            }
+
+            await _repository.UpsertCaptureAsync(capture, CurrentSession.Id);
+            await _repository.UpsertTestCaseAsync(SelectedTestCase.Model);
+
+            SelectedCapture = capture;
+            NotifyDashboardMetrics();
+            StatusBarMessage = $"Captured {capture.EvidenceCode} ({capture.Width}x{capture.Height}) from \"{capture.WindowTitle}\"";
+            return capture;
+        }
+        catch (Exception ex)
+        {
+            StatusBarMessage = $"Capture failed: {ex.Message}";
+            return null;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public async Task CommitAnnotationsAsync(string annotationsJson)
+    {
+        if (SelectedCapture is null || CurrentSession is null) return;
+        SelectedCapture.AnnotationsJson = annotationsJson;
+        await _repository.UpsertCaptureAsync(SelectedCapture, CurrentSession.Id);
+        StatusBarMessage = $"Saved annotations on {SelectedCapture.EvidenceCode}";
+    }
+
+    public async Task DeleteSelectedCaptureAsync()
+    {
+        if (SelectedTestCase is null || SelectedCapture is null) return;
+
+        var cap = SelectedCapture;
+        SelectedTestCase.Model.Captures.Remove(cap);
+        SelectedTestCase.Captures.Remove(cap);
+        SelectedTestCase.NotifyCapturesChanged();
+        await _repository.DeleteCaptureAsync(cap.Id);
+
+        TryDeleteFile(cap.RawImagePath);
+        TryDeleteFile(cap.AnnotatedImagePath);
+
+        SelectedCapture = SelectedTestCase.Captures.FirstOrDefault();
+        StatusBarMessage = $"Deleted screenshot {cap.EvidenceCode}";
+    }
+
+    public void SelectNextStep()
+    {
+        if (FilteredTestCases.Count == 0) return;
+        if (SelectedTestCase is null)
+        {
+            SelectedTestCase = FilteredTestCases[0];
+            return;
+        }
+
+        var idx = FilteredTestCases.IndexOf(SelectedTestCase);
+        if (idx >= 0 && idx + 1 < FilteredTestCases.Count)
+        {
+            SelectedTestCase = FilteredTestCases[idx + 1];
+        }
+    }
+
+    public void SelectPreviousStep()
+    {
+        if (FilteredTestCases.Count == 0) return;
+        if (SelectedTestCase is null)
+        {
+            SelectedTestCase = FilteredTestCases[0];
+            return;
+        }
+
+        var idx = FilteredTestCases.IndexOf(SelectedTestCase);
+        if (idx > 0)
+        {
+            SelectedTestCase = FilteredTestCases[idx - 1];
+        }
+    }
+
+    public async Task UpdateSettingsAsync(AppSettings newSettings)
+    {
+        Settings = newSettings;
+        await _repository.SaveSettingsAsync(newSettings);
+        _hotkeyManager.RebindCaptureHotkey(newSettings.HotkeyModifiers, newSettings.HotkeyKey);
+
+        if (CurrentSession is not null)
+        {
+            CurrentSession.TesterId = newSettings.DefaultTesterId;
+            await _repository.UpsertSessionAsync(CurrentSession);
+        }
+
+        SelectedCaptureChangedForCanvas?.Invoke(SelectedCapture);
+        OnPropertyChanged(nameof(HotkeyLabel));
+        OnPropertyChanged(nameof(SessionSubtitle));
+        StatusBarMessage = $"Settings saved (Hotkey: {HotkeyLabel})";
+    }
+
+    public async Task ApplyLicenseAsync(LicenseInfo licenseInfo)
+    {
+        License = licenseInfo;
+        await _repository.SaveLicenseAsync(licenseInfo);
+        NotifyDashboardMetrics();
+        StatusBarMessage = $"License updated: {LicenseBadgeText}";
+    }
+
+    public void ApplyFilter()
+    {
+        var query = SearchQuery.Trim();
+        FilteredTestCases.Clear();
+
+        foreach (var item in AllTestCases)
+        {
+            var matchesStatus = StatusFilter switch
+            {
+                "Pass" => item.Status == TestStatus.Pass,
+                "Fail" => item.Status == TestStatus.Fail,
+                "Blocked" => item.Status == TestStatus.Blocked,
+                "Not Run" => item.Status == TestStatus.NotRun,
+                _ => true
+            };
+
+            if (!matchesStatus) continue;
+
+            if (!string.IsNullOrEmpty(query))
+            {
+                var hit = item.TestCaseId.Contains(query, StringComparison.OrdinalIgnoreCase)
+                          || item.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
+                          || item.StepDescription.Contains(query, StringComparison.OrdinalIgnoreCase)
+                          || item.ExpectedResult.Contains(query, StringComparison.OrdinalIgnoreCase);
+                if (!hit) continue;
+            }
+
+            FilteredTestCases.Add(item);
+        }
+    }
+
+    public void NotifyDashboardMetrics()
+    {
+        OnPropertyChanged(nameof(HasActiveSession));
+        OnPropertyChanged(nameof(TotalCount));
+        OnPropertyChanged(nameof(PassCount));
+        OnPropertyChanged(nameof(FailCount));
+        OnPropertyChanged(nameof(BlockedCount));
+        OnPropertyChanged(nameof(NotRunCount));
+        OnPropertyChanged(nameof(CompletedCount));
+        OnPropertyChanged(nameof(ProgressPercent));
+        OnPropertyChanged(nameof(SessionTitle));
+        OnPropertyChanged(nameof(SessionSubtitle));
+        OnPropertyChanged(nameof(LicenseBadgeText));
+        OnPropertyChanged(nameof(LicenseBadgeBg));
+        OnPropertyChanged(nameof(LicenseBadgeFg));
+    }
+
+    private static ColumnMapping DeserializeMapping(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<ColumnMapping>(json, JsonOptions) ?? new ColumnMapping();
+        }
+        catch
+        {
+            return new ColumnMapping();
+        }
+    }
+
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch
+        {
+            // Ignore cleanup errors
+        }
+    }
+}

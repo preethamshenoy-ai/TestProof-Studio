@@ -1,0 +1,225 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout
+  title="TestProof Studio — Offline QA & UAT Screenshot Evidence for Windows"
+  description="Import your client's Excel test workbook, capture & annotate screenshots with a hotkey, and round-trip results back into the exact Excel file + PDF/Word sign-off pack. 100% offline."
+>
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="logo">TP</span>
+        <span>TestProof Studio</span>
+        <span class="badge">100% OFFLINE NDA</span>
+      </div>
+      <nav class="links">
+        <a href="#features">Features</a>
+        <a href="#workflow">Excel Round-Trip</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#pricing" class="btn-sm">Download Free Trial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <p class="eyebrow">Built for SAP, Workday, NetSuite &amp; BFSI UAT Consultants</p>
+      <h1>Stop pasting screenshots into client Excel workbooks by hand.</h1>
+      <p class="lead">
+        TestProof Studio imports your client's exact <code>.xlsx</code> test script, captures and annotates proof with
+        a global hotkey, and hands back the same workbook filled in—plus a client-ready PDF &amp; Word sign-off pack.
+        Zero cloud uploads. Zero subscriptions.
+      </p>
+      <div class="cta-row">
+        <a href="#pricing" class="btn-primary">Get Founding License — $49 (First 20 Buyers)</a>
+        <a href="#download" class="btn-secondary">Try Free (10 Test Cases)</a>
+      </div>
+      <p class="sub-note">Windows 10 / 11 • Native .NET 10 + Windows Graphics Capture • MSIX &amp; Direct Installer</p>
+    </section>
+
+    <section id="features" class="container grid-section">
+      <h2>Everything you need for audit-ready UAT sign-off</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>True Excel Round-Trip</h3>
+          <p>Map your client's columns once. Existing sheets, formulas, and styling stay intact while Status, Actuals, Timestamps, and hyperlinked Evidence are written back cleanly.</p>
+        </article>
+        <article class="card">
+          <h3>Global Hotkey + Floating HUD</h3>
+          <p>Stay inside SAP GUI, Fiori, Workday, or NetSuite. Press <code>Ctrl+Shift+S</code> to capture via Windows Graphics Capture and mark Pass, Fail, or Blocked from the always-on-top HUD.</p>
+        </article>
+        <article class="card">
+          <h3>Built-in Blur &amp; Redaction</h3>
+          <p>Protect client PII, salaries, and account numbers in one drag with pixel blur and solid redaction blocks—alongside arrows, numbered step badges, and callouts.</p>
+        </article>
+        <article class="card">
+          <h3>Automatic Audit Metadata</h3>
+          <p>Every screenshot stamps timestamp, active window title, tester ID, and SHA-256 hash—stored locally in SQLite with instant crash recovery.</p>
+        </article>
+        <article class="card">
+          <h3>PDF, Word &amp; Evidence ZIP</h3>
+          <p>Export executive PDF sign-off reports, editable Word <code>.docx</code> packs, and compliance ZIP bundles containing organized PNGs and a SHA-256 manifest.</p>
+        </article>
+        <article class="card">
+          <h3>NDA-Safe Offline Architecture</h3>
+          <p>No cloud accounts, no AI scraping, no telemetry. Client screenshots never leave your Windows workstation.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="workflow" class="container workflow">
+      <h2>Compare the tools consultants use</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Pricing</th>
+              <th>Offline NDA</th>
+              <th>Client Excel Round-Trip</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>TestProof Studio</strong></td>
+              <td>$79 one-time ($49 founding)</td>
+              <td>Yes (100% local SQLite)</td>
+              <td>Yes — native ClosedXML round-trip + Evidence tab</td>
+            </tr>
+            <tr>
+              <td>TestRail</td>
+              <td>$22 / user / month</td>
+              <td>Cloud SaaS</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Folge</td>
+              <td>$89+</td>
+              <td>Desktop</td>
+              <td>No (guide/step export only)</td>
+            </tr>
+            <tr>
+              <td>Steptell / Testimony</td>
+              <td>Free</td>
+              <td>Limited</td>
+              <td>No client workbook mapping</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pricing" class="container pricing">
+      <h2>Simple, one-time pricing</h2>
+      <p class="pricing-sub">Start free with up to 10 test cases. Upgrade once when you're ready for unlimited UAT delivery.</p>
+      <div class="pricing-grid">
+        <div class="price-card featured">
+          <span class="pill">FIRST 20 BUYERS</span>
+          <h3>Founding Consultant</h3>
+          <div class="price">$49 <span>one-time</span></div>
+          <ul>
+            <li>Unlimited test cases &amp; sessions</li>
+            <li>1 seat (Windows 10/11)</li>
+            <li>Excel round-trip + PDF + Word + ZIP</li>
+            <li>All v1.x updates included</li>
+          </ul>
+          <button class="btn-primary paddle-buy" data-tier="founding">Buy Founding License — $49</button>
+        </div>
+        <div class="price-card">
+          <span class="pill muted-pill">STANDARD</span>
+          <h3>Single Consultant</h3>
+          <div class="price">$79 <span>one-time</span></div>
+          <ul>
+            <li>Unlimited test cases &amp; sessions</li>
+            <li>1 seat (Windows 10/11)</li>
+            <li>Excel round-trip + PDF + Word + ZIP</li>
+            <li>All v1.x updates included</li>
+          </ul>
+          <button class="btn-secondary paddle-buy" data-tier="single">Buy Single License — $79</button>
+        </div>
+        <div class="price-card">
+          <span class="pill green-pill">CONSULTANCIES</span>
+          <h3>Team Pack (5 Seats)</h3>
+          <div class="price">$299 <span>one-time</span></div>
+          <ul>
+            <li>5 consultant seats</li>
+            <li>Offline team license keys</li>
+            <li>Standardized UAT evidence packs</li>
+            <li>Priority email onboarding</li>
+          </ul>
+          <button class="btn-secondary paddle-buy" data-tier="team5">Buy 5-Seat Team — $299</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>© 2026 TestProof Studio • Offline Windows QA &amp; UAT Workbench • Checkout powered by Paddle</p>
+  </footer>
+
+  <script is:inline>
+    // Configure your live Paddle client-side token and Price IDs once Paddle onboarding completes.
+    const PADDLE_PRICE_IDS = {
+      founding: 'pri_testproof_founding_49',
+      single: 'pri_testproof_single_79',
+      team5: 'pri_testproof_team5_299'
+    };
+
+    document.querySelectorAll('.paddle-buy').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tier = btn.getAttribute('data-tier');
+        const priceId = PADDLE_PRICE_IDS[tier];
+        if (window.Paddle && window.PADDLE_CLIENT_TOKEN) {
+          window.Paddle.Initialize({ token: window.PADDLE_CLIENT_TOKEN });
+          window.Paddle.Checkout.open({ items: [{ priceId, quantity: 1 }] });
+        } else {
+          alert(`Paddle Checkout ready for "${tier}" (${priceId}). Configure window.PADDLE_CLIENT_TOKEN and live Price IDs after Paddle approval.`);
+        }
+      });
+    });
+  </script>
+</Layout>
+
+<style>
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .nav { border-bottom: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); position: sticky; top: 0; backdrop-filter: blur(8px); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+  .logo { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: var(--accent-strong); color: #fff; font-weight: 800; }
+  .badge { font-size: 0.7rem; background: #064e3b; color: #34d399; border: 1px solid #10b981; padding: 2px 7px; border-radius: 4px; }
+  .links { display: flex; align-items: center; gap: 20px; font-size: 0.92rem; color: var(--muted); }
+  .links a:hover { color: var(--text); }
+  .btn-sm { background: var(--accent-strong); color: #fff !important; padding: 8px 14px; border-radius: 6px; font-weight: 600; }
+  .hero { padding: 80px 24px 56px; text-align: center; }
+  .eyebrow { color: var(--accent); font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  h1 { font-size: clamp(2.1rem, 4.5vw, 3.25rem); line-height: 1.15; max-width: 820px; margin: 0 auto 18px; }
+  .lead { color: var(--muted); max-width: 700px; margin: 0 auto 28px; font-size: 1.12rem; }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .btn-primary, .btn-secondary { display: inline-block; padding: 13px 22px; border-radius: 8px; font-weight: 700; font-size: 0.96rem; cursor: pointer; border: 1px solid transparent; }
+  .btn-primary { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--card); border-color: var(--border); color: var(--text); }
+  .sub-note { font-size: 0.85rem; color: var(--muted); }
+  .grid-section, .workflow, .pricing { padding: 56px 24px; }
+  h2 { font-size: 1.85rem; margin-bottom: 24px; text-align: center; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+  .card h3 { margin-bottom: 8px; color: var(--accent); font-size: 1.1rem; }
+  .card p { color: var(--muted); font-size: 0.95rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); }
+  th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.94rem; }
+  th { background: var(--card); color: var(--muted); }
+  .highlight-row { background: rgba(56, 189, 248, 0.08); }
+  .pricing-sub { text-align: center; color: var(--muted); margin-top: -12px; margin-bottom: 28px; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .price-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 14px; }
+  .price-card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+  .pill { align-self: flex-start; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+  .muted-pill { background: var(--card); color: var(--muted); }
+  .green-pill { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+  .price { font-size: 2.2rem; font-weight: 800; }
+  .price span { font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+  ul { list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 0.93rem; flex: 1; }
+  ul li::before { content: '✓ '; color: var(--pass); font-weight: 800; }
+  .footer { padding: 36px 24px 48px; text-align: center; color: var(--muted); border-top: 1px solid var(--border); font-size: 0.88rem; }
+</style>

@@ -1,0 +1,478 @@
+<Window x:Class="TestProofStudio.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:TestProofStudio.App.Controls"
+        Title="TestProof Studio — Offline QA &amp; UAT Evidence Workbench"
+        Width="1420"
+        Height="860"
+        MinWidth="1120"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDeepBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- TOP COMMAND BAR -->
+        <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand + NDA Badge -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                    <Border Width="34" Height="34" CornerRadius="8" Background="#0284C7" Margin="0,0,10,0">
+                        <TextBlock Text="TP" FontSize="15" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="TestProof Studio" FontSize="15.5" FontWeight="Bold"/>
+                            <Border Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="OFFLINE NDA" FontSize="9.5" FontWeight="Bold" Foreground="#34D399"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SessionTitle}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" MaxWidth="320" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Session Subtitle + Recent Session Switcher -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="RecentSessionsCombo"
+                              Width="230" Height="30"
+                              ItemsSource="{Binding RecentSessions}"
+                              DisplayMemberPath="Name"
+                              SelectionChanged="RecentSessionsCombo_SelectionChanged"
+                              ToolTip="Switch between saved SQLite sessions"
+                              Margin="0,0,12,0"/>
+                    <TextBlock Text="{Binding SessionSubtitle}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+
+                <!-- Right Global Actions -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Click="ImportExcel_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Import an Excel workbook" AutomationProperties.Name="Import Excel">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="Import"/></StackPanel>
+                    </Button>
+                    <Button Click="LoadSample_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Load the sample SAP UAT workbook" AutomationProperties.Name="Load sample SAP UAT">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE945;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="Sample"/></StackPanel>
+                    </Button>
+                    <Button Click="ToggleFloatingHud_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Show or hide the floating execution HUD" AutomationProperties.Name="Floating HUD">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74C;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="HUD"/></StackPanel>
+                    </Button>
+                    <Button Click="ExportPack_Click" Style="{StaticResource PrimaryAccentButtonStyle}" Margin="0,0,8,0" ToolTip="Export the evidence pack" AutomationProperties.Name="Export evidence pack">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE898;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="Export"/></StackPanel>
+                    </Button>
+                    <Button Click="Settings_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Open capture and studio settings" AutomationProperties.Name="Settings">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="15"/>
+                    </Button>
+                    <Button Click="License_Click" Background="{Binding LicenseBadgeBg}" BorderBrush="{Binding LicenseBadgeFg}"
+                            Style="{StaticResource StudioButtonStyle}" Padding="10,7">
+                        <TextBlock Text="{Binding LicenseBadgeText}" Foreground="{Binding LicenseBadgeFg}" FontSize="11.5" FontWeight="Bold"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN 3-PANE WORKSPACE -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" MinWidth="250" MaxWidth="460"/>
+                <ColumnDefinition Width="4"/>
+                <ColumnDefinition Width="*" MinWidth="460"/>
+                <ColumnDefinition Width="4"/>
+                <ColumnDefinition Width="340" MinWidth="280" MaxWidth="480"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANE: TEST CASE NAVIGATOR -->
+            <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- KPI Progress Card -->
+                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="Execution Progress" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock HorizontalAlignment="Right" FontSize="12" FontWeight="Bold" Foreground="#38BDF8">
+                                    <Run Text="{Binding CompletedCount, Mode=OneWay}"/>
+                                    <Run Text="/"/>
+                                    <Run Text="{Binding TotalCount, Mode=OneWay}"/>
+                                    <Run Text=" ("/>
+                                    <Run Text="{Binding ProgressPercent, Mode=OneWay}"/>
+                                    <Run Text="%)"/>
+                                </TextBlock>
+                            </Grid>
+                            <ProgressBar Value="{Binding ProgressPercent, Mode=OneWay}" Maximum="100" Height="6" Background="#0F172A" Foreground="#38BDF8" BorderThickness="0" Margin="0,0,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding PassCount}" FontSize="14" FontWeight="Bold" Foreground="#34D399" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Pass" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding FailCount}" FontSize="14" FontWeight="Bold" Foreground="#F87171" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Fail" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding BlockedCount}" FontSize="14" FontWeight="Bold" Foreground="#FBBF24" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Blocked" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding NotRunCount}" FontSize="14" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Not Run" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Search Box -->
+                    <TextBox Grid.Row="1"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource StudioTextBoxStyle}"
+                             Tag="Search test cases..."
+                             ToolTip="Filter by Test Case ID, Title, Step or Expected Result"
+                             Margin="0,0,0,8"/>
+
+                    <!-- Status Filter Chips -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                        <RadioButton Content="All" IsChecked="True" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
+                        <RadioButton Content="Not Run" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
+                        <RadioButton Content="Pass" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
+                        <RadioButton Content="Fail" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
+                        <RadioButton Content="Blocked" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Padding="7,4"/>
+                    </StackPanel>
+
+                    <!-- Test Cases List -->
+                    <ListBox Grid.Row="3"
+                             x:Name="TestCasesListBox"
+                             ItemsSource="{Binding FilteredTestCases}"
+                             SelectedItem="{Binding SelectedTestCase, Mode=TwoWay}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0,0,0,6"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Card"
+                                                    Background="#1E293B"
+                                                    BorderBrush="#334155"
+                                                    BorderThickness="1"
+                                                    CornerRadius="7"
+                                                    Padding="10,8"
+                                                    Cursor="Hand">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Card" Property="Background" Value="#283548"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Card" Property="Background" Value="#172554"/>
+                                                    <Setter TargetName="Card" Property="BorderBrush" Value="#38BDF8"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="#38BDF8">
+                                            <Run Text="{Binding TestCaseId, Mode=OneWay}"/>
+                                            <Run Text=" • Step "/>
+                                            <Run Text="{Binding StepNumber, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <TextBlock Text="{Binding CaptureBadge}" FontSize="10.5" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <Border Background="{Binding StatusBgHex}" CornerRadius="4" Padding="6,1">
+                                                <TextBlock Text="{Binding StatusLabel}" FontSize="10" FontWeight="Bold" Foreground="{Binding StatusColorHex}"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Grid.Row="1"
+                                               Text="{Binding StepDescription}"
+                                               FontSize="12"
+                                               Foreground="#E2E8F0"
+                                               TextWrapping="Wrap"
+                                               MaxHeight="36"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE"/>
+
+            <!-- CENTER PANE: ANNOTATION STUDIO & FILMSTRIP -->
+            <Grid Grid.Column="2" Background="#070B14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Annotation Toolbar -->
+                <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,7">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="ToolSelect" Content="Select" Tag="Select" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Select annotation"/>
+                        <RadioButton x:Name="ToolArrow" Content="Arrow" Tag="Arrow" IsChecked="True" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Draw arrow"/>
+                        <RadioButton x:Name="ToolRect" Content="Box" Tag="Rectangle" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Draw rectangle"/>
+                        <RadioButton x:Name="ToolEllipse" Content="Oval" Tag="Ellipse" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Draw ellipse"/>
+                        <RadioButton x:Name="ToolBadge" Content="Step" Tag="StepBadge" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Add numbered step badge"/>
+                        <RadioButton x:Name="ToolHighlight" Content="Highlight" Tag="Highlight" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Highlight area"/>
+                        <RadioButton x:Name="ToolText" Content="Text" Tag="Text" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Add text callout"/>
+                        <RadioButton x:Name="ToolFreehand" Content="Pen" Tag="Freehand" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Freehand pen"/>
+                        <RadioButton x:Name="ToolBlur" Content="Blur" Tag="Blur" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Pixelate sensitive area"/>
+                        <RadioButton x:Name="ToolRedact" Content="Redact" Tag="Redact" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Redact sensitive area"/>
+
+                        <Border Width="1" Height="20" Background="#334155" Margin="8,0"/>
+
+                        <!-- Color Swatches -->
+                        <Button Width="20" Height="20" Tag="#EF4444" Click="ColorSwatch_Click" Background="#EF4444" BorderBrush="White" BorderThickness="1.5" Margin="2,0" ToolTip="Red"/>
+                        <Button Width="20" Height="20" Tag="#38BDF8" Click="ColorSwatch_Click" Background="#38BDF8" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Sky Blue"/>
+                        <Button Width="20" Height="20" Tag="#F59E0B" Click="ColorSwatch_Click" Background="#F59E0B" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Amber"/>
+                        <Button Width="20" Height="20" Tag="#10B981" Click="ColorSwatch_Click" Background="#10B981" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Emerald"/>
+                        <Button Width="20" Height="20" Tag="#A855F7" Click="ColorSwatch_Click" Background="#A855F7" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Purple"/>
+
+                        <Border Width="1" Height="20" Background="#334155" Margin="8,0"/>
+
+                        <Button Content="↶ Undo" Click="Undo_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="↷ Redo" Click="Redo_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="🗑 Del" Click="DeleteSelectedAnnotation_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="Clear" Click="ClearAnnotations_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+
+                        <Border Width="1" Height="20" Background="#334155" Margin="8,0"/>
+
+                        <Button Content="Fit" Click="ZoomFit_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="100%" Click="Zoom100_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="−" Click="ZoomOut_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="+" Click="ZoomIn_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                    </WrapPanel>
+                </Border>
+
+                <!-- Canvas -->
+                <controls:AnnotationCanvasControl x:Name="AnnotationCanvas" Grid.Row="1"/>
+                <Border Grid.Row="1"
+                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Background="#CC070B14"
+                        IsHitTestVisible="True"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#38BDF8" Margin="0,0,10,0"/>
+                        <TextBlock Text="Capturing screenshot..." FontSize="13" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Capture Filmstrip & Metadata Footer -->
+                <Border Grid.Row="2" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="12,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <ListBox x:Name="CaptureStrip"
+                                     ItemsSource="{Binding SelectedTestCase.Captures}"
+                                     SelectedItem="{Binding SelectedCapture, Mode=TwoWay}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0,0,8,0"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Chip" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="10,5" Cursor="Hand">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Chip" Property="Background" Value="#172554"/>
+                                                            <Setter TargetName="Chip" Property="BorderBrush" Value="#38BDF8"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding EvidenceCode}" FontSize="11.5" FontWeight="Bold" Foreground="#38BDF8"/>
+                                            <TextBlock Text="{Binding WindowTitle}" FontSize="10" Foreground="#94A3B8" MaxWidth="130" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock x:Name="CaptureMetadataLine"
+                                       Text="No screenshot selected"
+                                       FontSize="11" Foreground="#94A3B8" Margin="2,4,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Delete Shot" Click="DeleteCapture_Click" Style="{StaticResource StudioButtonStyle}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE"/>
+
+            <!-- RIGHT PANE: STEP EXECUTION & INSPECTOR -->
+            <Border Grid.Column="4" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1,0,0,0">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Capture Controls -->
+                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="CAPTURE SCREENSHOT" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                            <Button Click="CaptureActiveWindow_Click" Style="{StaticResource PrimaryAccentButtonStyle}" Margin="0,0,0,8" Padding="12,9">
+                                <TextBlock FontWeight="Bold">
+                                    <Run Text="📸 Capture Active Window ("/>
+                                    <Run Text="{Binding HotkeyLabel, Mode=OneWay}"/>
+                                    <Run Text=")"/>
+                                </TextBlock>
+                            </Button>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Content="✂ Region Snip" Click="CaptureRegion_Click" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Grid.Column="2" Content="🖥 Full Display" Click="CaptureFullScreen_Click" Style="{StaticResource StudioButtonStyle}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Verdict Controls -->
+                    <Border Grid.Row="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="STEP VERDICT" FontSize="10.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,8"/>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Content="✓ Pass" Click="MarkPass_Click" Background="#065F46" BorderBrush="#10B981" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Grid.Column="2" Content="✕ Fail" Click="MarkFail_Click" Background="#7F1D1D" BorderBrush="#EF4444" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Grid.Column="4" Content="⏸ Blocked" Click="MarkBlocked_Click" Background="#78350F" BorderBrush="#F59E0B" Style="{StaticResource StudioButtonStyle}"/>
+                            </Grid>
+                            <Button Content="↺ Reset to Not Run" Click="MarkNotRun_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Step Specification & Notes -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Scenario" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding SelectedTestCase.Title, FallbackValue='—'}" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,0,10"/>
+
+                            <TextBlock Text="Step Action" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding SelectedTestCase.StepDescription, FallbackValue='Select or import a test step to begin.'}" TextWrapping="Wrap" FontSize="12.5"/>
+                            </Border>
+
+                            <TextBlock Text="Expected Result" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding SelectedTestCase.ExpectedResult, FallbackValue='—'}" TextWrapping="Wrap" FontSize="12.5" Foreground="#CBD5E1"/>
+                            </Border>
+
+                            <TextBlock Text="Actual Result" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <TextBox Text="{Binding SelectedTestCase.ActualResult, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     LostFocus="StepField_LostFocus"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
+                                     Style="{StaticResource StudioTextBoxStyle}" Margin="0,0,0,10"/>
+
+                            <TextBlock Text="Tester Notes / Defect Ref" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <TextBox Text="{Binding SelectedTestCase.Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     LostFocus="StepField_LostFocus"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56"
+                                     Style="{StaticResource StudioTextBoxStyle}" Margin="0,0,0,10"/>
+
+                            <TextBlock FontSize="11" Foreground="#64748B">
+                                <Run Text="Last Executed: "/>
+                                <Run Text="{Binding SelectedTestCase.ExecutedAtDisplay, Mode=OneWay, FallbackValue='—'}"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Step Navigation -->
+                    <Grid Grid.Row="3" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Content="◀ Previous Step" Click="PrevStep_Click" Style="{StaticResource StudioButtonStyle}"/>
+                        <Button Grid.Column="2" Content="Next Step ▶" Click="NextStep_Click" Style="{StaticResource StudioButtonStyle}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- STATUS BAR -->
+        <Border Grid.Row="2" Background="#070B14" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="14,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding StatusBarMessage}" FontSize="11.5" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" FontSize="11" Foreground="#64748B" VerticalAlignment="Center">
+                    <Run Text="SQLite Auto-Save Enabled  •  Global Capture: "/>
+                    <Run Text="{Binding HotkeyLabel, Mode=OneWay}" Foreground="#38BDF8" FontWeight="SemiBold"/>
+                    <Run Text="  •  Verdicts: Ctrl+Shift+1/2/3"/>
+                </TextBlock>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>14</LangVersion>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory).nuget\packages</RestorePackagesPath>
+    <NuGetAudit>false</NuGetAudit>
+    <Company>TestProof Studio</Company>
+    <Product>TestProof Studio</Product>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright (c) 2026 TestProof Studio</Copyright>
+  </PropertyGroup>
+</Project>

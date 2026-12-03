@@ -1,0 +1,16 @@
+.vs/
+.nuget/
+.nuget-feed/
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.db
+*.db-wal
+*.db-shm
+AppPackages/
+BundleArtifacts/
+website/node_modules/
+website/dist/
+website/.astro/
