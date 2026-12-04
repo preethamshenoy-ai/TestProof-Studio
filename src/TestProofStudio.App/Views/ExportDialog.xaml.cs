@@ -48,6 +48,34 @@ public partial class ExportDialog : Window
 
     private async void Export_Click(object sender, RoutedEventArgs e)
     {
+        if (ExcelCheck.IsChecked != true &&
+            PdfCheck.IsChecked != true &&
+            WordCheck.IsChecked != true &&
+            ZipCheck.IsChecked != true)
+        {
+            MessageBox.Show(this, "Select at least one export format.", "Export Format Required",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(BaseNameBox.Text))
+        {
+            MessageBox.Show(this, "Enter a base file name.", "File Name Required",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            BaseNameBox.Focus();
+            return;
+        }
+
+        var invalidFileNameChars = Path.GetInvalidFileNameChars();
+        if (BaseNameBox.Text.IndexOfAny(invalidFileNameChars) >= 0)
+        {
+            MessageBox.Show(this, "The base file name contains characters that Windows does not allow.",
+                "Invalid File Name", MessageBoxButton.OK, MessageBoxImage.Warning);
+            BaseNameBox.Focus();
+            BaseNameBox.SelectAll();
+            return;
+        }
+
         var options = new ExportOptions
         {
             OutputDirectory = OutputDirBox.Text.Trim(),
@@ -68,6 +96,7 @@ public partial class ExportDialog : Window
         }
 
         ExportButton.IsEnabled = false;
+        CancelButton.IsEnabled = false;
         StatusText.Text = "Generating workbook, reports, and SHA-256 evidence bundle...";
 
         try
@@ -107,6 +136,7 @@ public partial class ExportDialog : Window
         {
             StatusText.Text = $"Export failed: {ex.Message}";
             ExportButton.IsEnabled = true;
+            CancelButton.IsEnabled = true;
         }
     }
 
