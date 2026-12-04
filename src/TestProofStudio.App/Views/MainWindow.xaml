@@ -371,7 +371,7 @@
                     <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                         <StackPanel>
                             <TextBlock Text="CAPTURE SCREENSHOT" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
-                            <Button Click="CaptureActiveWindow_Click" Style="{StaticResource PrimaryAccentButtonStyle}" Margin="0,0,0,8" Padding="12,9">
+                            <Button Click="CaptureActiveWindow_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource PrimaryAccentButtonStyle}" Margin="0,0,0,8" Padding="12,9">
                                 <TextBlock FontWeight="Bold">
                                     <Run Text="📸 Capture Active Window ("/>
                                     <Run Text="{Binding HotkeyLabel, Mode=OneWay}"/>
@@ -384,8 +384,8 @@
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Button Content="✂ Region Snip" Click="CaptureRegion_Click" Style="{StaticResource StudioButtonStyle}"/>
-                                <Button Grid.Column="2" Content="🖥 Full Display" Click="CaptureFullScreen_Click" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Content="✂ Region Snip" Click="CaptureRegion_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Grid.Column="2" Content="🖥 Full Display" Click="CaptureFullScreen_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource StudioButtonStyle}"/>
                             </Grid>
                         </StackPanel>
                     </Border>

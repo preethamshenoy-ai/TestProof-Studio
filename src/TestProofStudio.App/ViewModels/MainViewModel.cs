@@ -54,6 +54,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _statusBarMessage = "Ready — Offline NDA Mode (zero cloud uploads)";
     [ObservableProperty] private bool _isBusy;
 
+    public bool IsIdle => !IsBusy;
+
     public event Action? TrialLimitReachedRequested;
     public event Action<ScreenshotCapture?>? SelectedCaptureChangedForCanvas;
 
@@ -86,6 +88,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnSearchQueryChanged(string value) => ApplyFilter();
     partial void OnStatusFilterChanged(string value) => ApplyFilter();
+    partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsIdle));
 
     partial void OnSelectedTestCaseChanged(TestCaseRowViewModel? value)
     {
