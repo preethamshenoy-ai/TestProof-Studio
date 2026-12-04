@@ -22,9 +22,8 @@ public partial class App : Application
         var viewModel = new MainViewModel(paths, repository, captureService, _hotkeyManager);
         var mainWindow = new MainWindow(viewModel, _hotkeyManager);
         MainWindow = mainWindow;
-        mainWindow.Show();
-
         await viewModel.InitializeAsync();
+        mainWindow.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)

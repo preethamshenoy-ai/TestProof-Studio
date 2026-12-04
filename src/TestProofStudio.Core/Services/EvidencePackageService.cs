@@ -30,6 +30,7 @@ public sealed class EvidencePackageService
         try
         {
             var renderedPaths = new Dictionary<string, string>(StringComparer.Ordinal);
+            var renderedFileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var screenshotCount = 0;
 
             foreach (var tc in itemsToExport)
@@ -38,10 +39,18 @@ public sealed class EvidencePackageService
                 {
                     if (!File.Exists(cap.RawImagePath))
                     {
-                        continue;
+                        throw new FileNotFoundException(
+                            $"Source image for screenshot {cap.EvidenceCode} on {tc.TestCaseId}, step {tc.StepNumber}, is missing. Restore the image or remove the capture before exporting.",
+                            cap.RawImagePath);
                     }
 
-                    var fileName = $"{SanitizeFileName(cap.EvidenceCode)}_{SanitizeFileName(tc.TestCaseId)}_Step{SanitizeFileName(tc.StepNumber)}.png";
+                    var fileStem = $"{SanitizeFileName(cap.EvidenceCode)}_{SanitizeFileName(tc.TestCaseId)}_Step{SanitizeFileName(tc.StepNumber)}";
+                    var fileName = $"{fileStem}.png";
+                    for (var suffix = 2; !renderedFileNames.Add(fileName); suffix++)
+                    {
+                        fileName = $"{fileStem}_{suffix}.png";
+                    }
+
                     var outImg = Path.Combine(renderedDir, fileName);
                     _renderer.RenderToFile(cap, options.StampMetadataFooter, outImg);
                     renderedPaths[cap.Id] = outImg;

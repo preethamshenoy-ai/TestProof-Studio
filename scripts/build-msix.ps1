@@ -1,23 +1,74 @@
+[CmdletBinding()]
 param(
     [string]$Configuration = "Release",
-    [string]$Runtime = "win-x64"
+    [ValidateSet("win-x64")]
+    [string]$Runtime = "win-x64",
+    [string]$DotNetPath = "dotnet.exe",
+    [string]$PackageVersion = "1.0.0.0",
+    [string]$PackageName,
+    [string]$Publisher,
+    [string]$PublisherDisplayName
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Resolve-Path "$PSScriptRoot\.."
+$root = (Resolve-Path -LiteralPath "$PSScriptRoot\..").Path
 $appProj = Join-Path $root "src\TestProofStudio.App\TestProofStudio.App.csproj"
-$stageDir = Join-Path $root "AppPackages\stage"
-$assetsDir = Join-Path $stageDir "Assets"
-$outMsix = Join-Path $root "AppPackages\TestProofStudio_1.0.0.0_x64.msix"
+$architecture = 'x64'
 
-if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
-New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
+if ($PackageVersion -cnotmatch '^[1-9][0-9]{0,4}\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.0\z') {
+    throw 'PackageVersion must have four numeric parts, a positive major version and a zero revision, for example 1.0.0.0.'
+}
+$version = [version]$PackageVersion
+if ($version.Major -gt 65535 -or $version.Minor -gt 65535 -or $version.Build -gt 65535) {
+    throw 'Each part of PackageVersion must be at most 65535.'
+}
 
-Write-Host "Publishing TestProofStudio ($Configuration, $Runtime)..."
-dotnet publish $appProj -c $Configuration -r $Runtime --self-contained false --no-restore -o $stageDir
-if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
+$identityParameters = 'PackageName', 'Publisher', 'PublisherDisplayName'
+$storePackage = ($identityParameters | Where-Object { $PSBoundParameters.ContainsKey($_) }).Count -gt 0
+$unsignedMarker = 'OID.2.25.311729368913984317654407730594956997722=1'
+if ($storePackage) {
+    if ($PackageName -cnotmatch '^[A-Za-z0-9.-]{3,50}\z' -or
+        [string]::IsNullOrWhiteSpace($Publisher) -or [string]::IsNullOrWhiteSpace($PublisherDisplayName)) {
+        throw 'Supply PackageName, Publisher and PublisherDisplayName exactly as shown on the Partner Center Product identity page.'
+    }
+    if ($Publisher.Contains($unsignedMarker)) {
+        throw 'A Partner Center publisher must omit the local unsigned-package marker.'
+    }
+}
 
-Copy-Item (Join-Path $root "packaging\Package.appxmanifest") (Join-Path $stageDir "AppxManifest.xml") -Force
+$dotnet = Get-Command $DotNetPath -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1 -ExpandProperty Source
+if (-not $dotnet) { throw "Could not find $DotNetPath. Install the .NET 10 SDK or specify its executable with -DotNetPath." }
+
+$makeAppx = Get-Command makeappx.exe -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1 -ExpandProperty Source
+if (-not $makeAppx) {
+    $windowsKits = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Windows Kits\10'
+    $nugetCache = $env:NUGET_PACKAGES
+    if (-not $nugetCache) { $nugetCache = Join-Path $env:USERPROFILE '.nuget\packages' }
+    $toolPaths = @(
+        (Join-Path $windowsKits 'bin\*\x64\makeappx.exe')
+        (Join-Path $windowsKits 'App Certification Kit\makeappx.exe')
+        (Join-Path $nugetCache 'microsoft.windows.sdk.buildtools\*\bin\*\x64\makeappx.exe')
+    )
+    $makeAppx = Get-ChildItem -Path $toolPaths -File -ErrorAction SilentlyContinue |
+        Sort-Object { $_.VersionInfo.FileVersionRaw } -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $makeAppx) { throw 'MakeAppx.exe was not found. Install the Windows SDK or add MakeAppx.exe to PATH.' }
+
+[xml]$manifest = Get-Content -LiteralPath (Join-Path $root 'packaging\Package.appxmanifest') -Raw
+$manifest.Package.Identity.Version = $PackageVersion
+$manifest.Package.Identity.ProcessorArchitecture = $architecture
+if ($storePackage) {
+    $manifest.Package.Identity.Name = $PackageName
+    $manifest.Package.Identity.Publisher = $Publisher
+    $manifest.Package.Properties.PublisherDisplayName = $PublisherDisplayName
+    $fileName = "${PackageName}_${PackageVersion}_${architecture}.msix"
+} else {
+    $manifest.Package.Identity.Publisher += ", $unsignedMarker"
+    $fileName = "TestProofStudio_${PackageVersion}_${architecture}_local.msix"
+}
 
 # Generate clean PNG MSIX visual assets using System.Drawing
 Add-Type -AssemblyName System.Drawing
@@ -45,23 +96,43 @@ function New-TileAsset([string]$path, [int]$w, [int]$h) {
     $font.Dispose(); $white.Dispose(); $accent.Dispose(); $g.Dispose(); $bmp.Dispose()
 }
 
-New-TileAsset (Join-Path $assetsDir "StoreLogo.png") 50 50
-New-TileAsset (Join-Path $assetsDir "Square44x44Logo.png") 44 44
-New-TileAsset (Join-Path $assetsDir "Square150x150Logo.png") 150 150
-New-TileAsset (Join-Path $assetsDir "Wide310x150Logo.png") 310 150
+$packagesDir = Join-Path $root 'AppPackages'
+$outMsix = Join-Path $packagesDir $fileName
+if (Test-Path -LiteralPath $outMsix) { throw "Package already exists at $outMsix. Choose a new version or move the existing file." }
 
-$makeAppx = @(
-    Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Filter "makeappx.exe" -Recurse -ErrorAction SilentlyContinue
-    Get-ChildItem "$env:USERPROFILE\.nuget\packages\microsoft.windows.sdk.buildtools*" -Filter "makeappx.exe" -Recurse -ErrorAction SilentlyContinue
-) | Where-Object { $_.FullName -like "*\x64\makeappx.exe" } |
-    Sort-Object FullName -Descending |
-    Select-Object -First 1
+$workDir = Join-Path $packagesDir ([guid]::NewGuid().ToString('N'))
+$stageDir = Join-Path $workDir 'payload'
+$assetsDir = Join-Path $stageDir 'Assets'
+$candidate = Join-Path $workDir $fileName
+try {
+    New-Item -ItemType Directory -Path $assetsDir -Force | Out-Null
 
-if ($makeAppx) {
-    Write-Host "Packaging MSIX via $($makeAppx.FullName)..."
-    & $makeAppx.FullName pack /d $stageDir /p $outMsix /o
-    if ($LASTEXITCODE -ne 0) { throw "makeappx failed with exit code $LASTEXITCODE" }
+    Write-Host "Publishing TestProof Studio ($Configuration, $Runtime) with the .NET Desktop Runtime..."
+    & $dotnet publish $appProj -c $Configuration -r $Runtime --self-contained true -o $stageDir `
+        -p:NuGetAudit=true -p:NuGetAuditMode=all -p:RestoreForceEvaluate=true
+    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
+
+    $manifest.Save((Join-Path $stageDir 'AppxManifest.xml'))
+    New-TileAsset (Join-Path $assetsDir 'StoreLogo.png') 50 50
+    New-TileAsset (Join-Path $assetsDir 'Square44x44Logo.png') 44 44
+    New-TileAsset (Join-Path $assetsDir 'Square150x150Logo.png') 150 150
+    New-TileAsset (Join-Path $assetsDir 'Wide310x150Logo.png') 310 150
+
+    Write-Host "Packaging MSIX via $makeAppx..."
+    $packOutput = & $makeAppx pack /d $stageDir /p $candidate /h SHA256 /no
+    if ($LASTEXITCODE -ne 0) {
+        $packOutput | Write-Host
+        throw "makeappx failed with exit code $LASTEXITCODE"
+    }
+    Write-Verbose ($packOutput -join [Environment]::NewLine)
+
+    [System.IO.File]::Move($candidate, $outMsix)
     Write-Host "MSIX created: $outMsix"
-} else {
-    Write-Warning "makeappx.exe not found; staged build is ready at $stageDir"
+} finally {
+    if (Test-Path -LiteralPath $workDir) {
+        $resolvedWorkDir = (Resolve-Path -LiteralPath $workDir).Path
+        if ((Split-Path -Parent $resolvedWorkDir) -eq $packagesDir) {
+            Remove-Item -LiteralPath $resolvedWorkDir -Recurse -Force
+        }
+    }
 }

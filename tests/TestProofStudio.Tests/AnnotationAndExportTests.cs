@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text.Json;
 using TestProofStudio.Core.Models;
 using TestProofStudio.Core.Services;
@@ -154,5 +155,92 @@ public sealed class AnnotationAndExportTests : IDisposable
         using var doc = JsonDocument.Parse(ms);
         Assert.True(doc.RootElement.GetProperty("offlineMode").GetBoolean());
         Assert.Equal(1, doc.RootElement.GetProperty("captures").GetArrayLength());
+    }
+
+    [Fact]
+    public void EvidencePackageService_PreservesDistinctImagesWithDuplicateEvidenceCodes()
+    {
+        var colors = new[] { Color.Navy, Color.Crimson };
+        var item = new TestCaseItem { TestCaseId = "TC-001", StepNumber = "1" };
+        for (var index = 0; index < colors.Length; index++)
+        {
+            var rawPath = Path.Combine(_tempDir, $"capture{index}.png");
+            using var image = new Bitmap(32, 16);
+            using var graphics = Graphics.FromImage(image);
+            graphics.Clear(colors[index]);
+            image.Save(rawPath, ImageFormat.Png);
+
+            item.Captures.Add(new ScreenshotCapture
+            {
+                SequenceOrder = index + 1,
+                EvidenceCode = "EV-002",
+                RawImagePath = rawPath
+            });
+        }
+
+        var result = new EvidencePackageService().ExportSession(
+            new TestSession { Name = "Duplicate evidence" },
+            new ColumnMapping(),
+            [item],
+            new LicenseInfo(),
+            new ExportOptions
+            {
+                OutputDirectory = _tempDir,
+                ExportExcelWorkbook = false,
+                ExportPdfReport = false,
+                ExportWordReport = false,
+                StampMetadataFooter = false
+            });
+
+        Assert.Equal(2, result.ExportedScreenshotCount);
+        using var archive = ZipFile.OpenRead(result.EvidenceZipPath!);
+        using var manifest = JsonDocument.Parse(archive.GetEntry("manifest.json")!.Open());
+        var captures = manifest.RootElement.GetProperty("captures");
+        Assert.Equal(2, captures.GetArrayLength());
+
+        var paths = captures.EnumerateArray().Select(capture => capture.GetProperty("archivePath").GetString()).ToArray();
+        Assert.Equal("screenshots/TC-001/EV-002_TC-001_Step1.png", paths[0]);
+        Assert.NotEqual(paths[0], paths[1]);
+
+        for (var index = 0; index < colors.Length; index++)
+        {
+            using var entry = archive.GetEntry(paths[index]!)!.Open();
+            using var imageStream = new MemoryStream();
+            entry.CopyTo(imageStream);
+            Assert.Equal(captures[index].GetProperty("renderedSha256").GetString(),
+                Convert.ToHexString(SHA256.HashData(imageStream.ToArray())));
+
+            imageStream.Position = 0;
+            using var image = new Bitmap(imageStream);
+            Assert.Equal(colors[index].ToArgb(), image.GetPixel(10, 8).ToArgb());
+        }
+    }
+
+    [Fact]
+    public void EvidencePackageService_RejectsMissingScreenshotsBeforeWritingExports()
+    {
+        var item = new TestCaseItem { TestCaseId = "TC-001", StepNumber = "1" };
+        var missingPath = Path.Combine(_tempDir, "missing.png");
+        item.Captures.Add(new ScreenshotCapture { EvidenceCode = "EV-001", RawImagePath = missingPath });
+        var session = new TestSession { Name = "Missing evidence" };
+        var bundlePath = Path.Combine(_tempDir, $"{session.Name}_EvidenceBundle.zip");
+        File.WriteAllText(bundlePath, "previous export");
+
+        var exception = Assert.Throws<FileNotFoundException>(() => new EvidencePackageService().ExportSession(
+            session,
+            new ColumnMapping(),
+            [item],
+            new LicenseInfo(),
+            new ExportOptions
+            {
+                OutputDirectory = _tempDir,
+                ExportExcelWorkbook = false,
+                ExportPdfReport = false,
+                ExportWordReport = false
+            }));
+
+        Assert.Equal(missingPath, exception.FileName);
+        Assert.Contains("EV-001", exception.Message);
+        Assert.Equal("previous export", File.ReadAllText(bundlePath));
     }
 }
