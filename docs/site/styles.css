@@ -1,0 +1,68 @@
+:root {
+  color-scheme: dark;
+  --page: #0b1120;
+  --surface: #111c30;
+  --border: #2d3e58;
+  --text: #f1f5f9;
+  --muted: #b7c6d9;
+  --accent: #7dd3fc;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible { outline: .2rem solid var(--accent); outline-offset: .25rem; }
+p, li { color: var(--muted); }
+code, kbd { color: var(--text); overflow-wrap: anywhere; }
+address { font-style: normal; overflow-wrap: anywhere; }
+
+.frame { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+.header { border-bottom: 1px solid var(--border); }
+.header .frame, .nav, .brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem 1.5rem;
+}
+.header .frame { justify-content: space-between; padding-block: 1rem; }
+.brand { gap: .65rem; color: var(--text); font-weight: 700; text-decoration: none; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: .45rem;
+  background: #075985;
+  color: #fff;
+  font-size: .875rem;
+  letter-spacing: .04em;
+}
+.nav a { color: var(--muted); text-decoration: none; }
+.nav a:hover, .nav a[aria-current="page"] { color: var(--text); text-decoration: underline; }
+
+main { padding-block: clamp(2.5rem, 7vw, 5rem); }
+h1, h2, h3 { margin: 0; line-height: 1.18; }
+h1 { font-size: clamp(2rem, 5vw, 3.6rem); letter-spacing: -.04em; }
+h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); letter-spacing: -.02em; }
+h3 { font-size: 1.15rem; }
+.intro { max-width: 46rem; }
+.intro p { margin: 1rem 0; font-size: 1.15rem; }
+.requirements { font-size: 1rem; }
+.workflow { margin-top: 3rem; }
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.features article { padding: 1.4rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--surface); }
+.features p { margin-bottom: 0; }
+.document { max-width: 46rem; }
+.document section { margin-top: 2rem; }
+.document p { margin: .75rem 0; }
+.document ul { padding-left: 1.4rem; }
+.document li + li { margin-top: .4rem; }
+.footer { border-top: 1px solid var(--border); padding-block: 1rem; font-size: .95rem; }
+.footer p { margin: 0; }
