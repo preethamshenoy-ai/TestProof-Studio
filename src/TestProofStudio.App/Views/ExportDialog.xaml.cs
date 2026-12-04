@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -10,6 +11,7 @@ namespace TestProofStudio.App.Views;
 public partial class ExportDialog : Window
 {
     private readonly MainViewModel _vm;
+    private bool _isExporting;
 
     public ExportDialog(MainViewModel vm)
     {
@@ -58,7 +60,8 @@ public partial class ExportDialog : Window
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(BaseNameBox.Text))
+        var baseFileName = BaseNameBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(baseFileName))
         {
             MessageBox.Show(this, "Enter a base file name.", "File Name Required",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -67,7 +70,7 @@ public partial class ExportDialog : Window
         }
 
         var invalidFileNameChars = Path.GetInvalidFileNameChars();
-        if (BaseNameBox.Text.IndexOfAny(invalidFileNameChars) >= 0)
+        if (baseFileName.IndexOfAny(invalidFileNameChars) >= 0)
         {
             MessageBox.Show(this, "The base file name contains characters that Windows does not allow.",
                 "Invalid File Name", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -79,7 +82,7 @@ public partial class ExportDialog : Window
         var options = new ExportOptions
         {
             OutputDirectory = OutputDirBox.Text.Trim(),
-            BaseFileName = BaseNameBox.Text.Trim(),
+            BaseFileName = baseFileName,
             ExportExcelWorkbook = ExcelCheck.IsChecked == true,
             ExportPdfReport = PdfCheck.IsChecked == true,
             ExportWordReport = WordCheck.IsChecked == true,
@@ -95,6 +98,7 @@ public partial class ExportDialog : Window
             return;
         }
 
+        _isExporting = true;
         ExportButton.IsEnabled = false;
         CancelButton.IsEnabled = false;
         StatusText.Text = "Generating workbook, reports, and SHA-256 evidence bundle...";
@@ -110,6 +114,7 @@ public partial class ExportDialog : Window
 
             _vm.Settings.LastExportDirectory = options.OutputDirectory;
             await _vm.Repository.SaveSettingsAsync(_vm.Settings);
+            _isExporting = false;
 
             var msg = $"Exported {result.ExportedTestCaseCount} test cases and {result.ExportedScreenshotCount} screenshots.";
             if (result.WasTrialCapped)
@@ -134,10 +139,21 @@ public partial class ExportDialog : Window
         }
         catch (Exception ex)
         {
+            _isExporting = false;
             StatusText.Text = $"Export failed: {ex.Message}";
             ExportButton.IsEnabled = true;
             CancelButton.IsEnabled = true;
         }
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (_isExporting)
+        {
+            e.Cancel = true;
+            return;
+        }
+        base.OnClosing(e);
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)

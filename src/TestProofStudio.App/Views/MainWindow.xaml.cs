@@ -7,6 +7,7 @@ using TestProofStudio.App.Services;
 using TestProofStudio.App.ViewModels;
 using TestProofStudio.Core.Models;
 using CaptureMode = TestProofStudio.Core.Models.CaptureMode;
+using Rectangle = System.Drawing.Rectangle;
 
 namespace TestProofStudio.App.Views;
 
@@ -34,13 +35,15 @@ public partial class MainWindow : Window
         _foregroundTracker.Start();
 
         SourceInitialized += MainWindow_SourceInitialized;
+        Loaded += (_, _) => SyncRecentSessionsCombo();
         Closing += MainWindow_Closing;
     }
 
     private void MainWindow_SourceInitialized(object? sender, EventArgs e)
     {
         var hwnd = new WindowInteropHelper(this).Handle;
-        _hotkeyManager.Initialize(hwnd, _vm.Settings.HotkeyModifiers, _vm.Settings.HotkeyKey);
+        if (!_hotkeyManager.Initialize(hwnd, _vm.Settings.HotkeyModifiers, _vm.Settings.HotkeyKey))
+            _vm.StatusBarMessage = $"Capture shortcut {_vm.HotkeyLabel} is unavailable.";
 
         _hotkeyManager.CaptureTriggered += () => Dispatcher.InvokeAsync(() => TriggerCaptureAsync(_vm.Settings.DefaultCaptureMode));
         _hotkeyManager.PassTriggered += () => Dispatcher.InvokeAsync(() => _vm.SetVerdictAsync(TestStatus.Pass));
@@ -72,41 +75,45 @@ public partial class MainWindow : Window
 
     private async Task TriggerCaptureAsync(CaptureMode mode)
     {
-        if (!_vm.HasActiveSession || _vm.SelectedTestCase is null)
+        var previousState = WindowState;
+        var hud = _floatingHud;
+        var hidHud = false;
+        var minimizedStudio = false;
+
+        try
         {
-            _vm.StatusBarMessage = "Import a client Excel workbook or load the Sample SAP UAT workbook first.";
-            return;
+            await _vm.CaptureForSelectedStepAsync(mode, PrepareCaptureAsync);
+        }
+        finally
+        {
+            if (minimizedStudio && IsLoaded && WindowState == WindowState.Minimized)
+                WindowState = previousState;
+            if (hidHud && hud?.IsLoaded == true)
+                hud.Show();
         }
 
-        if (mode == CaptureMode.Region)
+        async Task<Rectangle?> PrepareCaptureAsync()
         {
-            var wasVisible = _floatingHud?.IsVisible == true;
-            _floatingHud?.Hide();
-            if (_vm.Settings.MinimizeStudioOnCapture) WindowState = WindowState.Minimized;
-            await Task.Delay(120);
+            minimizedStudio = _vm.Settings.MinimizeStudioOnCapture
+                && previousState != WindowState.Minimized
+                && (IsActive || mode == CaptureMode.Region);
+            if (minimizedStudio)
+                WindowState = WindowState.Minimized;
+
+            if (hud?.IsVisible == true)
+            {
+                hud.Hide();
+                hidHud = true;
+            }
+
+            if (minimizedStudio || hidHud || mode == CaptureMode.Region)
+                await Task.Delay(Math.Max(0, _vm.Settings.CaptureDelayMs));
+
+            if (mode != CaptureMode.Region)
+                return null;
 
             var snip = new RegionSelectorWindow();
-            var picked = snip.ShowDialog() == true ? snip.SelectedRegion : null;
-
-            if (_vm.Settings.MinimizeStudioOnCapture) WindowState = WindowState.Normal;
-            if (wasVisible) _floatingHud?.Show();
-
-            if (picked is null) return;
-            await _vm.CaptureForSelectedStepAsync(CaptureMode.Region, picked);
-            return;
-        }
-
-        if (_vm.Settings.MinimizeStudioOnCapture && IsActive)
-        {
-            WindowState = WindowState.Minimized;
-            await Task.Delay(_vm.Settings.CaptureDelayMs);
-        }
-
-        await _vm.CaptureForSelectedStepAsync(mode);
-
-        if (_vm.Settings.MinimizeStudioOnCapture && WindowState == WindowState.Minimized)
-        {
-            WindowState = WindowState.Normal;
+            return snip.ShowDialog() == true ? snip.SelectedRegion : null;
         }
     }
 

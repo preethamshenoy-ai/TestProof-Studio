@@ -9,6 +9,7 @@
         Background="Transparent"
         Topmost="True"
         ResizeMode="NoResize"
+        ShowActivated="False"
         ShowInTaskbar="False">
     <Border Background="#F20F172A"
             BorderBrush="#334155"
@@ -68,6 +69,7 @@
                 </Grid.ColumnDefinitions>
                 <Button Content="◀ Prev" Click="Prev_Click" Style="{StaticResource StudioButtonStyle}" Padding="10,7"/>
                 <Button Grid.Column="1" x:Name="CaptureButton" Content="📸 Capture (Ctrl+Shift+S)" Click="Capture_Click"
+                        IsEnabled="{Binding IsIdle}"
                         Style="{StaticResource PrimaryAccentButtonStyle}" Margin="8,0" Padding="10,7"/>
                 <Button Grid.Column="2" Content="Next ▶" Click="Next_Click" Style="{StaticResource StudioButtonStyle}" Padding="10,7"/>
             </Grid>

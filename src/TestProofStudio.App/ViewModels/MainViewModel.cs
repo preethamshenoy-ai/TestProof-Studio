@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -235,52 +236,68 @@ public sealed partial class MainViewModel : ObservableObject
         await _repository.UpsertTestCaseAsync(SelectedTestCase.Model);
     }
 
-    public async Task<ScreenshotCapture?> CaptureForSelectedStepAsync(CaptureMode mode, Rectangle? explicitRegion = null)
+    public async Task<ScreenshotCapture?> CaptureForSelectedStepAsync(CaptureMode mode, Func<Task<Rectangle?>> prepareCaptureAsync)
     {
-        if (SelectedTestCase is null || CurrentSession is null)
+        if (IsBusy) return null;
+
+        var testCase = SelectedTestCase;
+        var session = CurrentSession;
+        if (testCase is null || session is null)
         {
             StatusBarMessage = "Import or select a test step before capturing screenshots.";
-            return null;
-        }
-
-        if (!TrialAndLicenseService.CanExecuteOrExportIndex(License, SelectedTestCase.DisplayOrder))
-        {
-            StatusBarMessage = "Free trial covers 10 test cases. Activate a license key to capture for step 11+.";
-            TrialLimitReachedRequested?.Invoke();
             return null;
         }
 
         try
         {
             IsBusy = true;
-            var nextSeq = SelectedTestCase.Captures.Count + 1;
-            var totalCaptures = AllTestCases.Sum(t => t.Captures.Count) + 1;
-            var evidenceCode = $"EV-{totalCaptures:000}";
+            if (!TrialAndLicenseService.CanExecuteOrExportIndex(License, testCase.DisplayOrder))
+            {
+                StatusBarMessage = "Free trial covers 10 test cases. Activate a license key to capture for step 11+.";
+                TrialLimitReachedRequested?.Invoke();
+                return null;
+            }
+
+            var nextSeq = checked(testCase.Captures.Select(c => c.SequenceOrder).DefaultIfEmpty().Max() + 1);
+            var lastEvidenceNumber = AllTestCases.SelectMany(t => t.Captures)
+                .Select(c => ParseEvidenceNumber(c.EvidenceCode)).DefaultIfEmpty().Max();
+            var evidenceCode = FormattableString.Invariant($"EV-{checked(lastEvidenceNumber + 1):000}");
+            var testerId = session.TesterId;
+            var stampWatermark = Settings.StampMetadataWatermark;
+
+            var explicitRegion = await prepareCaptureAsync();
+            if (mode == CaptureMode.Region && explicitRegion is null)
+                return null;
 
             var capture = await _captureService.CaptureAsync(
                 mode,
-                CurrentSession.Id,
-                SelectedTestCase.Id,
+                session.Id,
+                testCase.Id,
                 evidenceCode,
                 nextSeq,
-                CurrentSession.TesterId,
-                Settings.StampMetadataWatermark,
+                testerId,
+                stampWatermark,
                 explicitRegion);
 
-            SelectedTestCase.Model.Captures.Add(capture);
-            SelectedTestCase.Captures.Add(capture);
-            SelectedTestCase.NotifyCapturesChanged();
+            await _repository.UpsertCaptureAsync(capture, session.Id);
 
-            if (!SelectedTestCase.ExecutedAt.HasValue)
+            // The same session can have been reloaded while Windows was capturing.
+            var activeTestCase = CurrentSession?.Id == session.Id
+                ? AllTestCases.FirstOrDefault(row => row.Id == testCase.Id) ?? testCase
+                : testCase;
+            activeTestCase.Model.Captures.Add(capture);
+            activeTestCase.Captures.Add(capture);
+            activeTestCase.NotifyCapturesChanged();
+
+            if (!activeTestCase.ExecutedAt.HasValue)
             {
-                SelectedTestCase.ExecutedAt = capture.CapturedAt;
-                SelectedTestCase.TesterId = CurrentSession.TesterId;
+                activeTestCase.ExecutedAt = capture.CapturedAt;
+                activeTestCase.TesterId = testerId;
+                await _repository.UpsertTestCaseAsync(activeTestCase.Model);
             }
 
-            await _repository.UpsertCaptureAsync(capture, CurrentSession.Id);
-            await _repository.UpsertTestCaseAsync(SelectedTestCase.Model);
-
-            SelectedCapture = capture;
+            if (ReferenceEquals(SelectedTestCase, activeTestCase))
+                SelectedCapture = capture;
             NotifyDashboardMetrics();
             StatusBarMessage = $"Captured {capture.EvidenceCode} ({capture.Width}x{capture.Height}) from \"{capture.WindowTitle}\"";
             return capture;
@@ -294,6 +311,14 @@ public sealed partial class MainViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    private static long ParseEvidenceNumber(string evidenceCode)
+    {
+        return evidenceCode.StartsWith("EV-", StringComparison.OrdinalIgnoreCase)
+            && long.TryParse(evidenceCode.AsSpan(3), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : 0;
     }
 
     public async Task CommitAnnotationsAsync(string annotationsJson)

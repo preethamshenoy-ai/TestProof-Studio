@@ -258,10 +258,11 @@ public sealed class ExcelWorkbookService
         var testerCol = EnsureOutputColumn(ws, headerRow, mapping.TesterIdColumn, "Tester ID", ref nextCol);
         var evidenceCol = EnsureOutputColumn(ws, headerRow, mapping.EvidenceRefColumn, "Evidence Ref", ref nextCol);
 
-        const string evidenceSheetName = "TestProof Evidence";
-        if (workbook.Worksheets.Contains(evidenceSheetName))
+        const string defaultEvidenceSheetName = "TestProof Evidence";
+        var evidenceSheetName = defaultEvidenceSheetName;
+        for (var suffix = 2; workbook.Worksheets.Contains(evidenceSheetName); suffix++)
         {
-            workbook.Worksheets.Delete(evidenceSheetName);
+            evidenceSheetName = $"{defaultEvidenceSheetName} {suffix}";
         }
 
         var evSheet = workbook.Worksheets.Add(evidenceSheetName);

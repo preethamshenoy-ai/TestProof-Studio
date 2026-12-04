@@ -104,4 +104,41 @@ public sealed class ExcelRoundTripTests : IDisposable
         Assert.Single(evSheet.Pictures);
         Assert.Equal("EV-001", evSheet.Cell(5, 1).GetString());
     }
+
+    [Fact]
+    public void ExportRoundTripWorkbook_PreservesInputSheetsWithEvidenceSheetNames()
+    {
+        var sourcePath = Path.Combine(_tempDir, "Client_UAT.xlsx");
+        using (var workbook = new XLWorkbook())
+        {
+            var sourceSheet = workbook.Worksheets.Add("TestProof Evidence");
+            sourceSheet.Cell("A1").Value = "Test Case ID";
+            sourceSheet.Cell("B1").Value = "Status";
+            sourceSheet.Cell("C1").Value = "Evidence Ref";
+            sourceSheet.Cell("A2").Value = "TC-001";
+            var summarySheet = workbook.Worksheets.Add("TestProof Evidence 2");
+            summarySheet.Cell("A1").FormulaA1 = "'TestProof Evidence'!A2";
+            workbook.SaveAs(sourcePath);
+        }
+
+        var excel = new ExcelWorkbookService();
+        var session = new TestSession { Name = "Client UAT" };
+        var mapping = excel.InspectWorkbook(sourcePath)[0].SuggestedMapping;
+        var items = excel.ImportTestCases(sourcePath, mapping, session.Id, session.TesterId);
+        var item = Assert.Single(items);
+        item.Status = TestStatus.Pass;
+        item.Captures.Add(new ScreenshotCapture { EvidenceCode = "EV-001" });
+
+        var exportedPath = Path.Combine(_tempDir, "Client_UAT_Filled.xlsx");
+        excel.ExportRoundTripWorkbook(sourcePath, exportedPath, session, mapping, items,
+            new Dictionary<string, string>());
+
+        using var exported = new XLWorkbook(exportedPath);
+        var outputSheet = exported.Worksheet("TestProof Evidence");
+        Assert.Equal("TC-001", outputSheet.Cell("A2").GetString());
+        Assert.Equal("Pass", outputSheet.Cell("B2").GetString());
+        Assert.Equal("'TestProof Evidence 3'!A5", outputSheet.Cell("C2").GetHyperlink().InternalAddress);
+        Assert.Equal("'TestProof Evidence'!A2", exported.Worksheet("TestProof Evidence 2").Cell("A1").FormulaA1);
+        Assert.Equal("EV-001", exported.Worksheet("TestProof Evidence 3").Cell("A5").GetString());
+    }
 }

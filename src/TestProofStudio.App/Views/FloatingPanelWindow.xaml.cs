@@ -16,6 +16,7 @@ public partial class FloatingPanelWindow : Window
         InitializeComponent();
         _vm = vm;
         _studioWindow = studioWindow;
+        DataContext = vm;
 
         var workArea = SystemParameters.WorkArea;
         Left = workArea.Right - Width - 24;

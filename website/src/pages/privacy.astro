@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="TestProof Studio Privacy Policy" description="How the TestProof Studio Windows app handles test data and screenshots.">
+  <main>
+    <a class="back-link" href="/">← Back to TestProof Studio</a>
+    <h1>TestProof Studio Privacy Policy</h1>
+    <p>This policy covers the TestProof Studio desktop app for Windows.</p>
+
+    <h2>Data the app uses</h2>
+    <p>
+      TestProof Studio uses the workbooks you import, the screenshots you capture, and the notes,
+      verdicts, annotations and other details you enter to create test evidence and reports. A
+      screenshot can contain any information visible in the window, screen or region you choose.
+    </p>
+    <p>
+      Capture records include a timestamp, window title and tester ID. The tester ID initially uses
+      your Windows account name and can be changed in Settings. Settings also let you turn off
+      the optional metadata footer on exported images. If you activate a license, the app saves
+      the license key and licensee name locally.
+    </p>
+
+    <h2>Storage and sharing</h2>
+    <p>
+      The app saves working copies of workbooks, original screenshots and its session database
+      in your Windows user profile. It has no account sign-in, telemetry or background upload.
+      The publisher does not receive your test data through the app.
+    </p>
+    <p>
+      Exports are written to the folder you choose. TestProof Studio preserves the original local
+      screenshot when you add blur or redaction. Review exported files before sharing them,
+      including imported worksheet content, report text and capture metadata.
+    </p>
+
+    <h2>Retention and removal</h2>
+    <p>
+      The app keeps local data so you can resume sessions. You can remove individual screenshots
+      in the app. To remove all app data, close the app and remove its data from your Windows
+      user profile. Exported files and original workbooks are managed separately in the folders
+      where you saved them.
+    </p>
+
+    <h2>Contact</h2>
+    <p>For privacy questions, use the publisher support contact on the TestProof Studio Microsoft Store listing.</p>
+  </main>
+</Layout>
+
+<style>
+  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+  .back-link { display: inline-block; color: var(--accent); font-size: 0.92rem; font-weight: 600; margin-bottom: 18px; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; margin-bottom: 12px; }
+  h2 { font-size: 1.25rem; margin: 28px 0 8px; }
+  p { color: var(--muted); margin-bottom: 12px; }
+</style>
