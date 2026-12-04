@@ -14,6 +14,7 @@ public partial class SettingsDialog : Window
         ResultSettings = new AppSettings
         {
             DefaultTesterId = current.DefaultTesterId,
+            LanguageCode = current.LanguageCode,
             HotkeyModifiers = current.HotkeyModifiers,
             HotkeyKey = current.HotkeyKey,
             DefaultCaptureMode = current.DefaultCaptureMode,
@@ -24,6 +25,7 @@ public partial class SettingsDialog : Window
             LastExportDirectory = current.LastExportDirectory
         };
 
+        SelectComboByTag(LanguageCombo, current.LanguageCode ?? string.Empty);
         TesterIdBox.Text = current.DefaultTesterId;
         SelectComboByContent(ModifiersCombo, current.HotkeyModifiers);
         SelectComboByContent(KeyCombo, current.HotkeyKey);
@@ -50,7 +52,7 @@ public partial class SettingsDialog : Window
     {
         foreach (ComboBoxItem item in combo.Items)
         {
-            if (string.Equals(item.Tag?.ToString(), tag, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(item.Tag?.ToString() ?? string.Empty, tag, StringComparison.OrdinalIgnoreCase))
             {
                 combo.SelectedItem = item;
                 return;
@@ -61,6 +63,7 @@ public partial class SettingsDialog : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        ResultSettings.LanguageCode = (LanguageCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? string.Empty;
         ResultSettings.DefaultTesterId = string.IsNullOrWhiteSpace(TesterIdBox.Text)
             ? Environment.UserName
             : TesterIdBox.Text.Trim();

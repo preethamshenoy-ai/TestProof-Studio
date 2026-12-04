@@ -162,6 +162,7 @@ public sealed class EvidencePackageService
                     cap.EvidenceCode,
                     tc.TestCaseId,
                     tc.StepNumber,
+                    StatusCode = tc.Status.ToInvariantString(),
                     Status = tc.Status.ToDisplayString(),
                     cap.CapturedAt,
                     cap.WindowTitle,

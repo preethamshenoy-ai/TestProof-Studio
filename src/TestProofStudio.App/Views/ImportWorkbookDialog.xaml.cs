@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 using TestProofStudio.Core.Services;
 
 namespace TestProofStudio.App.Views;
@@ -100,8 +101,8 @@ public partial class ImportWorkbookDialog : Window
         HeaderRowCombo.SelectedItem = preview.DetectedHeaderRow;
         PreviewTitle.Text = $"Preview: {preview.SheetName} ({preview.TotalRows} rows × {preview.TotalColumns} cols)";
 
-        var inputOptions = new List<ColumnOption> { new(0, "(None)") };
-        var outputOptions = new List<ColumnOption> { new(0, "(Auto-create new column on export)") };
+        var inputOptions = new List<ColumnOption> { new(0, Strings.Get("ColOptionNone")) };
+        var outputOptions = new List<ColumnOption> { new(0, Strings.Get("ColOptionAutoCreate")) };
 
         foreach (var col in preview.Columns)
         {
@@ -144,7 +145,7 @@ public partial class ImportWorkbookDialog : Window
         }
 
         PreviewGrid.ItemsSource = dt.DefaultView;
-        SummaryText.Text = $"Detected header at row {preview.DetectedHeaderRow}. Estimated ~{Math.Max(0, preview.TotalRows - preview.DetectedHeaderRow)} rows ready to import.";
+        SummaryText.Text = Strings.Format("ImportSummaryFmt", preview.DetectedHeaderRow, Math.Max(0, preview.TotalRows - preview.DetectedHeaderRow));
     }
 
     private static void BindMappingCombo(ComboBox combo, List<ColumnOption> options, int selectedIndex)
@@ -184,7 +185,7 @@ public partial class ImportWorkbookDialog : Window
 
         if (map.StepDescriptionColumn == 0 && map.TitleColumn == 0 && map.TestCaseIdColumn == 0)
         {
-            MessageBox.Show(this, "Please map at least one column (Test Case ID, Title, or Step Description).", "Mapping Required", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Strings.Get("ImportMappingRequiredBody"), Strings.Get("ImportMappingRequiredTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

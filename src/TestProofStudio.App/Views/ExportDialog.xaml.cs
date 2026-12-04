@@ -5,6 +5,7 @@ using System.Windows;
 using Microsoft.Win32;
 using TestProofStudio.App.ViewModels;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 
 namespace TestProofStudio.App.Views;
 
@@ -31,7 +32,7 @@ public partial class ExportDialog : Window
         ExcelCheck.IsEnabled = hasWorkbook;
         ExcelCheck.IsChecked = hasWorkbook;
 
-        SessionSummaryText.Text = $"{session.Name} • {vm.TotalCount} steps ({vm.PassCount} Pass, {vm.FailCount} Fail, {vm.BlockedCount} Blocked) • {vm.AllTestCases.Sum(t => t.Captures.Count)} screenshots";
+        SessionSummaryText.Text = $"{session.Name} • {vm.TotalCount} ({Strings.Get("StatusPass")}: {vm.PassCount}, {Strings.Get("StatusFail")}: {vm.FailCount}, {Strings.Get("StatusBlocked")}: {vm.BlockedCount}) • {Strings.Get("ReportScreenshots")}: {vm.AllTestCases.Sum(t => t.Captures.Count)}";
     }
 
     private void BrowseFolder_Click(object sender, RoutedEventArgs e)
@@ -55,7 +56,7 @@ public partial class ExportDialog : Window
             WordCheck.IsChecked != true &&
             ZipCheck.IsChecked != true)
         {
-            MessageBox.Show(this, "Select at least one export format.", "Export Format Required",
+            MessageBox.Show(this, Strings.Get("ExportFormatRequiredBody"), Strings.Get("ExportFormatRequiredTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -63,7 +64,7 @@ public partial class ExportDialog : Window
         var baseFileName = BaseNameBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(baseFileName))
         {
-            MessageBox.Show(this, "Enter a base file name.", "File Name Required",
+            MessageBox.Show(this, Strings.Get("ExportFileNameRequiredBody"), Strings.Get("ExportFileNameRequiredTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             BaseNameBox.Focus();
             return;
@@ -72,8 +73,8 @@ public partial class ExportDialog : Window
         var invalidFileNameChars = Path.GetInvalidFileNameChars();
         if (baseFileName.IndexOfAny(invalidFileNameChars) >= 0)
         {
-            MessageBox.Show(this, "The base file name contains characters that Windows does not allow.",
-                "Invalid File Name", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Strings.Get("ExportInvalidFileNameBody"),
+                Strings.Get("ExportInvalidFileNameTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             BaseNameBox.Focus();
             BaseNameBox.SelectAll();
             return;
@@ -94,14 +95,14 @@ public partial class ExportDialog : Window
 
         if (string.IsNullOrWhiteSpace(options.OutputDirectory))
         {
-            MessageBox.Show(this, "Please specify an output folder.", "Output Folder Required", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Strings.Get("ExportOutputFolderRequiredBody"), Strings.Get("ExportOutputFolderRequiredTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         _isExporting = true;
         ExportButton.IsEnabled = false;
         CancelButton.IsEnabled = false;
-        StatusText.Text = "Generating workbook, reports, and SHA-256 evidence bundle...";
+        StatusText.Text = Strings.Get("ExportRunning");
 
         try
         {
@@ -116,10 +117,10 @@ public partial class ExportDialog : Window
             await _vm.Repository.SaveSettingsAsync(_vm.Settings);
             _isExporting = false;
 
-            var msg = $"Exported {result.ExportedTestCaseCount} test cases and {result.ExportedScreenshotCount} screenshots.";
+            var msg = Strings.Format("ExportResultFmt", result.ExportedTestCaseCount, result.ExportedScreenshotCount);
             if (result.WasTrialCapped)
             {
-                msg += " (Trial limit: capped at first 10 test cases. Activate a license key for unlimited exports.)";
+                msg += Strings.Get("ExportTrialCappedNote");
             }
 
             _vm.StatusBarMessage = msg;
@@ -133,14 +134,14 @@ public partial class ExportDialog : Window
                 });
             }
 
-            MessageBox.Show(this, msg + $"\n\nSaved to:\n{options.OutputDirectory}", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, msg + $"\n\n{Strings.Get("ExportSavedToFmt")}\n{options.OutputDirectory}", Strings.Get("ExportCompleteTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
             DialogResult = true;
             Close();
         }
         catch (Exception ex)
         {
             _isExporting = false;
-            StatusText.Text = $"Export failed: {ex.Message}";
+            StatusText.Text = Strings.Format("ExportFailedFmt", ex.Message);
             ExportButton.IsEnabled = true;
             CancelButton.IsEnabled = true;
         }

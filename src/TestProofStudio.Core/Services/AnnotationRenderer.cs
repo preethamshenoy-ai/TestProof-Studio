@@ -2,9 +2,11 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 
 namespace TestProofStudio.Core.Services;
 
@@ -105,7 +107,7 @@ public sealed class AnnotationRenderer
                     using var font = new Font("Segoe UI", 9f, FontStyle.Bold);
                     using var textBrush = new SolidBrush(Color.FromArgb(180, 148, 163, 184));
                     var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                    g.DrawString("REDACTED", font, textBrush, rect, sf);
+                    g.DrawString(Strings.Get("RendererRedacted"), font, textBrush, rect, sf);
                 }
                 break;
 
@@ -167,7 +169,7 @@ public sealed class AnnotationRenderer
                     g.FillEllipse(fill, badgeRect);
                     g.DrawEllipse(border, badgeRect);
                     var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                    g.DrawString(item.BadgeNumber.ToString(), font, txtBrush, badgeRect, sf);
+                    g.DrawString(item.BadgeNumber.ToString(CultureInfo.InvariantCulture), font, txtBrush, badgeRect, sf);
                 }
                 break;
 
@@ -306,14 +308,15 @@ public sealed class AnnotationRenderer
         g.FillRectangle(bg, footerRect);
         g.DrawLine(accent, 0, imgHeight, width, imgHeight);
 
-        var windowInfo = string.IsNullOrWhiteSpace(capture.WindowTitle) ? "Screen Capture" : capture.WindowTitle;
+        var windowInfo = string.IsNullOrWhiteSpace(capture.WindowTitle) ? Strings.Get("RendererScreenCapture") : capture.WindowTitle;
         if (windowInfo.Length > 75)
         {
             windowInfo = windowInfo[..72] + "...";
         }
 
-        var leftText = $"  {capture.EvidenceCode}  |  {capture.CapturedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss zzz}  |  Tester: {capture.TesterId}";
-        var rightText = $"Window: {windowInfo}  ";
+        var timestampText = capture.CapturedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture);
+        var leftText = $"  {capture.EvidenceCode}  |  {timestampText}  |  {Strings.Get("RendererTesterPrefix")}: {capture.TesterId}";
+        var rightText = $"{Strings.Get("RendererWindowPrefix")}: {windowInfo}  ";
 
         using var font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
         using var boldFont = new Font("Segoe UI", 9.5f, FontStyle.Bold);

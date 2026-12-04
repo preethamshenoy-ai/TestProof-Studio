@@ -1,6 +1,8 @@
+using System.Globalization;
 using ClosedXML.Excel;
 using ClosedXML.Excel.Drawings;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 
 namespace TestProofStudio.Core.Services;
 
@@ -211,7 +213,7 @@ public sealed class ExcelWorkbookService
                 SheetName = ws.Name,
                 TestCaseId = tcId,
                 Title = title,
-                StepNumber = string.IsNullOrWhiteSpace(stepNo) ? (displayOrder).ToString() : stepNo,
+                StepNumber = string.IsNullOrWhiteSpace(stepNo) ? displayOrder.ToString(CultureInfo.InvariantCulture) : stepNo,
                 StepDescription = stepDesc,
                 ExpectedResult = expected,
                 ActualResult = actual,
@@ -251,12 +253,12 @@ public sealed class ExcelWorkbookService
         var headerRow = Math.Max(1, mapping.HeaderRow);
         var nextCol = (ws.RangeUsed()?.LastColumn().ColumnNumber() ?? 1) + 1;
 
-        var statusCol = EnsureOutputColumn(ws, headerRow, mapping.StatusColumn, "Status", ref nextCol);
-        var actualCol = EnsureOutputColumn(ws, headerRow, mapping.ActualResultColumn, "Actual Result", ref nextCol);
-        var notesCol = EnsureOutputColumn(ws, headerRow, mapping.NotesColumn, "Tester Notes", ref nextCol);
-        var timestampCol = EnsureOutputColumn(ws, headerRow, mapping.TimestampColumn, "Executed At", ref nextCol);
-        var testerCol = EnsureOutputColumn(ws, headerRow, mapping.TesterIdColumn, "Tester ID", ref nextCol);
-        var evidenceCol = EnsureOutputColumn(ws, headerRow, mapping.EvidenceRefColumn, "Evidence Ref", ref nextCol);
+        var statusCol = EnsureOutputColumn(ws, headerRow, mapping.StatusColumn, Strings.Get("ColStatus").Split(' ')[0], ref nextCol);
+        var actualCol = EnsureOutputColumn(ws, headerRow, mapping.ActualResultColumn, Strings.Get("ColActual"), ref nextCol);
+        var notesCol = EnsureOutputColumn(ws, headerRow, mapping.NotesColumn, Strings.Get("ColNotes"), ref nextCol);
+        var timestampCol = EnsureOutputColumn(ws, headerRow, mapping.TimestampColumn, Strings.Get("ExcelExecutedAtCol"), ref nextCol);
+        var testerCol = EnsureOutputColumn(ws, headerRow, mapping.TesterIdColumn, Strings.Get("ImportTesterId"), ref nextCol);
+        var evidenceCol = EnsureOutputColumn(ws, headerRow, mapping.EvidenceRefColumn, Strings.Get("ColEvidenceRef"), ref nextCol);
 
         const string defaultEvidenceSheetName = "TestProof Evidence";
         var evidenceSheetName = defaultEvidenceSheetName;
@@ -296,7 +298,7 @@ public sealed class ExcelWorkbookService
             // Timestamp & Tester ID
             if (tc.ExecutedAt.HasValue)
             {
-                ws.Cell(r, timestampCol).Value = tc.ExecutedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+                ws.Cell(r, timestampCol).Value = tc.ExecutedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
             }
 
             var testerVal = string.IsNullOrWhiteSpace(tc.TesterId) ? session.TesterId : tc.TesterId;
@@ -324,7 +326,7 @@ public sealed class ExcelWorkbookService
                     evSheet.Cell(evRow, 4).Value = tc.Title;
                     evSheet.Cell(evRow, 5).Value = tc.Status.ToDisplayString();
                     ApplyStatusStyle(evSheet.Cell(evRow, 5), tc.Status);
-                    evSheet.Cell(evRow, 6).Value = cap.CapturedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+                    evSheet.Cell(evRow, 6).Value = cap.CapturedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
                     evSheet.Cell(evRow, 7).Value = cap.WindowTitle;
                     evSheet.Cell(evRow, 8).Value = string.IsNullOrWhiteSpace(cap.TesterId) ? testerVal : cap.TesterId;
                     evSheet.Cell(evRow, 9).Value = string.IsNullOrWhiteSpace(tc.ActualResult) ? tc.Notes : tc.ActualResult;
@@ -360,7 +362,7 @@ public sealed class ExcelWorkbookService
             }
             else if (tc.Status != TestStatus.NotRun)
             {
-                ws.Cell(r, evidenceCol).Value = "No screenshot";
+                ws.Cell(r, evidenceCol).Value = Strings.Get("ExcelNoScreenshot");
             }
         }
 
@@ -376,29 +378,30 @@ public sealed class ExcelWorkbookService
 
     private static void BuildEvidenceSheetHeader(IXLWorksheet evSheet, TestSession session)
     {
-        evSheet.Cell(1, 1).Value = $"TestProof Studio — Evidence Audit Log: {session.Name}";
+        evSheet.Cell(1, 1).Value = Strings.Format("ExcelEvidenceAuditTitleFmt", session.Name);
         evSheet.Range(1, 1, 1, 10).Merge();
         evSheet.Cell(1, 1).Style.Font.Bold = true;
         evSheet.Cell(1, 1).Style.Font.FontSize = 14;
         evSheet.Cell(1, 1).Style.Font.FontColor = XLColor.FromHtml("#0F172A");
 
-        evSheet.Cell(2, 1).Value = $"Client: {session.ClientName} | Environment: {session.EnvironmentName} | Tester: {session.TesterId} | Generated: {DateTimeOffset.Now:yyyy-MM-dd HH:mm}";
+        var generatedText = DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        evSheet.Cell(2, 1).Value = $"{Strings.Get("ImportClientName")}: {session.ClientName} | {Strings.Get("ImportEnvironment")}: {session.EnvironmentName} | {Strings.Get("ImportTesterId")}: {session.TesterId} | {Strings.Get("ReportGenerated")}: {generatedText}";
         evSheet.Range(2, 1, 2, 10).Merge();
         evSheet.Cell(2, 1).Style.Font.FontSize = 10;
         evSheet.Cell(2, 1).Style.Font.FontColor = XLColor.FromHtml("#475569");
 
         string[] headers =
         [
-            "Evidence Code",
-            "Test Case ID",
-            "Step #",
-            "Title",
-            "Status",
-            "Captured At",
-            "Window Title",
-            "Tester ID",
-            "Actual / Notes",
-            "Screenshot Evidence"
+            Strings.Get("ExcelEvidenceCodeCol"),
+            Strings.Get("ColTestCaseId"),
+            Strings.Get("ColStepNo"),
+            Strings.Get("ColTitle"),
+            Strings.Get("StatusAll") == "All" ? "Status" : Strings.Get("ColStatus").Split(' ')[0],
+            Strings.Get("ExcelCapturedAtCol"),
+            Strings.Get("ExcelWindowTitleCol"),
+            Strings.Get("ImportTesterId"),
+            $"{Strings.Get("ColActual")} / {Strings.Get("ColNotes")}",
+            Strings.Get("ReportScreenshots")
         ];
 
         for (var i = 0; i < headers.Length; i++)
@@ -498,7 +501,11 @@ public sealed class ExcelWorkbookService
                 if (txt.Contains("test") || txt.Contains("case") || txt.Contains("step") ||
                     txt.Contains("expected") || txt.Contains("actual") || txt.Contains("status") ||
                     txt.Contains("result") || txt.Contains("id") || txt.Contains("action") ||
-                    txt.Contains("description"))
+                    txt.Contains("description") ||
+                    txt.Contains("testfall") || txt.Contains("schritt") || txt.Contains("ergebnis") ||
+                    txt.Contains("étape") || txt.Contains("etape") || txt.Contains("résultat") || txt.Contains("statut") ||
+                    txt.Contains("caso") || txt.Contains("paso") || txt.Contains("resultado") || txt.Contains("estado") ||
+                    txt.Contains("テスト") || txt.Contains("手順") || txt.Contains("期待") || txt.Contains("結果") || txt.Contains("ステータス"))
                 {
                     score += 3;
                 }
@@ -551,17 +558,42 @@ public sealed class ExcelWorkbookService
             return 0;
         }
 
-        map.TestCaseIdColumn = Pick("test case id", "tc id", "tc_id", "case id", "test id", "id");
-        map.StepNumberColumn = Pick("step #", "step no", "step number", "step num", "seq");
-        map.TitleColumn = Pick("test case title", "test title", "scenario", "title", "test name", "summary", "module");
-        map.StepDescriptionColumn = Pick("step description", "test step", "action", "steps", "description", "instruction", "step");
-        map.ExpectedResultColumn = Pick("expected result", "expected outcome", "expected");
-        map.ActualResultColumn = Pick("actual result", "actual outcome", "actual");
-        map.StatusColumn = Pick("status", "pass/fail", "execution status", "outcome", "result");
-        map.NotesColumn = Pick("notes", "comments", "comment", "remarks", "defect", "observations");
-        map.TimestampColumn = Pick("executed at", "timestamp", "execution date", "date", "time");
-        map.TesterIdColumn = Pick("tester id", "tester", "executed by", "owner");
-        map.EvidenceRefColumn = Pick("evidence ref", "evidence", "screenshot", "attachment");
+        map.TestCaseIdColumn = Pick(
+            "test case id", "tc id", "tc_id", "case id", "test id", "testfall-id", "testfall id",
+            "id cas de test", "cas de test", "id caso", "caso de prueba", "テストケースid", "テストid", "id");
+        map.StepNumberColumn = Pick(
+            "step #", "step no", "step number", "step num", "schritt-nr", "schritt nr", "n° étape", "no étape",
+            "n.º paso", "numero paso", "手順番号", "seq");
+        map.TitleColumn = Pick(
+            "test case title", "test title", "scenario", "title", "test name", "summary", "module",
+            "szenario", "titel", "scénario", "titre", "escenario", "título", "タイトル", "シナリオ");
+        map.StepDescriptionColumn = Pick(
+            "step description", "test step", "action", "steps", "description", "instruction", "step",
+            "schrittbeschreibung", "aktion", "schritt", "description de l'étape", "étape",
+            "descripción", "acción", "paso", "手順内容", "手順", "操作");
+        map.ExpectedResultColumn = Pick(
+            "expected result", "expected outcome", "expected",
+            "erwartetes ergebnis", "erwartet", "résultat attendu", "attendu",
+            "resultado esperado", "esperado", "期待される結果", "期待結果");
+        map.ActualResultColumn = Pick(
+            "actual result", "actual outcome", "actual",
+            "ist-ergebnis", "ist ergebnis", "résultat obtenu", "obtenu",
+            "resultado real", "real", "実際の結果", "実績");
+        map.StatusColumn = Pick(
+            "status", "pass/fail", "execution status", "outcome", "result",
+            "statut", "estado", "ergebnis", "ステータス", "判定");
+        map.NotesColumn = Pick(
+            "notes", "comments", "comment", "remarks", "defect", "observations",
+            "notizen", "bemerkung", "kommentar", "remarques", "notas", "observaciones", "備考", "メモ");
+        map.TimestampColumn = Pick(
+            "executed at", "timestamp", "execution date", "date", "time",
+            "ausgeführt am", "zeitstempel", "exécuté le", "ejecutado el", "実行日時", "日時");
+        map.TesterIdColumn = Pick(
+            "tester id", "tester", "executed by", "owner",
+            "tester-id", "testeur", "probador", "テスターid", "テスター");
+        map.EvidenceRefColumn = Pick(
+            "evidence ref", "evidence", "screenshot", "attachment",
+            "nachweis", "beleg", "preuve", "evidencia", "証跡");
 
         return map;
     }

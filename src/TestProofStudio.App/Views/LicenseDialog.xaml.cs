@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 using TestProofStudio.Core.Services;
 
 namespace TestProofStudio.App.Views;
@@ -18,9 +19,16 @@ public partial class LicenseDialog : Window
 
         if (current.IsLicensed)
         {
-            CurrentStatusTitle.Text = $"{current.Tier} Active ({current.MaxSeats} seat{(current.MaxSeats == 1 ? "" : "s")})";
+            var tierLabel = current.Tier switch
+            {
+                LicenseTier.Founding => Strings.Get("LicenseBadgeFounding"),
+                LicenseTier.Single => Strings.Get("LicenseBadgeSingle"),
+                LicenseTier.Team5Seat => Strings.Get("LicenseBadgeTeam5"),
+                _ => current.Tier.ToString()
+            };
+            CurrentStatusTitle.Text = Strings.Format("LicenseActiveTitleFmt", tierLabel, current.MaxSeats);
             CurrentStatusTitle.Foreground = new SolidColorBrush(Color.FromRgb(52, 211, 153));
-            CurrentStatusSub.Text = $"Licensed to {(string.IsNullOrWhiteSpace(current.LicenseeName) ? "Authorized User" : current.LicenseeName)} • Unlimited test cases enabled.";
+            CurrentStatusSub.Text = Strings.Format("LicenseActiveSubFmt", string.IsNullOrWhiteSpace(current.LicenseeName) ? Environment.UserName : current.LicenseeName);
         }
     }
 

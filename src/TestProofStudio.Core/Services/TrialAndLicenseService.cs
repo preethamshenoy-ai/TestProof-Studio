@@ -1,11 +1,13 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 
 namespace TestProofStudio.Core.Services;
 
 /// <summary>
-/// Completely offline trial & license validator.
+/// Completely offline trial &amp; license validator.
 /// Free trial allows executing and exporting up to 10 test cases.
 /// </summary>
 public sealed class TrialAndLicenseService
@@ -23,7 +25,7 @@ public sealed class TrialAndLicenseService
                 IsValid = false,
                 Tier = LicenseTier.FreeTrial,
                 Seats = 1,
-                Message = "Please enter a license key."
+                Message = Strings.Get("LicenseEnterKey")
             };
         }
 
@@ -36,7 +38,7 @@ public sealed class TrialAndLicenseService
                 IsValid = false,
                 Tier = LicenseTier.FreeTrial,
                 Seats = 1,
-                Message = "Invalid key format. Expected TPS1-XXXX-XX-XXXXXX-XXXXXXXX."
+                Message = Strings.Get("LicenseInvalidFormat")
             };
         }
 
@@ -48,14 +50,17 @@ public sealed class TrialAndLicenseService
             _ => LicenseTier.FreeTrial
         };
 
-        if (tier == LicenseTier.FreeTrial || !int.TryParse(parts[2], out var seats) || seats < 1 || parts[3].Length < 6)
+        if (tier == LicenseTier.FreeTrial ||
+            !int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var seats) ||
+            seats < 1 ||
+            parts[3].Length < 6)
         {
             return new LicenseValidationResult
             {
                 IsValid = false,
                 Tier = LicenseTier.FreeTrial,
                 Seats = 1,
-                Message = "Unrecognized license tier or seat count."
+                Message = Strings.Get("LicenseInvalidTier")
             };
         }
 
@@ -68,15 +73,15 @@ public sealed class TrialAndLicenseService
                 IsValid = false,
                 Tier = LicenseTier.FreeTrial,
                 Seats = 1,
-                Message = "License key signature check failed."
+                Message = Strings.Get("LicenseInvalidSignature")
             };
         }
 
         var tierLabel = tier switch
         {
-            LicenseTier.Founding => "Founding Consultant ($49)",
-            LicenseTier.Single => "Single Consultant ($79)",
-            LicenseTier.Team5Seat => "Team 5-Seat ($299)",
+            LicenseTier.Founding => Strings.Get("LicenseBadgeFounding"),
+            LicenseTier.Single => Strings.Get("LicenseBadgeSingle"),
+            LicenseTier.Team5Seat => Strings.Get("LicenseBadgeTeam5"),
             _ => "Free Trial"
         };
 
@@ -85,7 +90,7 @@ public sealed class TrialAndLicenseService
             IsValid = true,
             Tier = tier,
             Seats = seats,
-            Message = $"Activated {tierLabel} ({seats} seat{(seats == 1 ? "" : "s")})."
+            Message = Strings.Format("LicenseActivatedFmt", tierLabel, seats)
         };
     }
 
@@ -104,7 +109,7 @@ public sealed class TrialAndLicenseService
             _ => throw new ArgumentOutOfRangeException(nameof(tier))
         };
         var seats = tier == LicenseTier.Team5Seat ? 5 : 1;
-        var cleanSeed = new string(seedCode.ToUpperInvariant().Where(char.IsLetterOrDigit).Take(8).ToArray()).PadRight(6, 'X');
+        var cleanSeed = new string(seedCode.ToUpperInvariant().Where(char.IsAsciiLetterOrDigit).Take(8).ToArray()).PadRight(6, 'X');
         var payload = $"TPS1-{tierCode}-{seats:00}-{cleanSeed}";
         var sig = ComputeSignature(payload);
         return $"{payload}-{sig}";

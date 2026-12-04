@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -6,6 +7,7 @@ using System.Windows.Threading;
 using TestProofStudio.App.Services;
 using TestProofStudio.App.ViewModels;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 using CaptureMode = TestProofStudio.Core.Models.CaptureMode;
 using Rectangle = System.Drawing.Rectangle;
 
@@ -43,7 +45,7 @@ public partial class MainWindow : Window
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (!_hotkeyManager.Initialize(hwnd, _vm.Settings.HotkeyModifiers, _vm.Settings.HotkeyKey))
-            _vm.StatusBarMessage = $"Capture shortcut {_vm.HotkeyLabel} is unavailable.";
+            _vm.StatusBarMessage = Strings.Format("StatusShortcutUnavailableFmt", _vm.HotkeyLabel);
 
         _hotkeyManager.CaptureTriggered += () => Dispatcher.InvokeAsync(() => TriggerCaptureAsync(_vm.Settings.DefaultCaptureMode));
         _hotkeyManager.PassTriggered += () => Dispatcher.InvokeAsync(() => _vm.SetVerdictAsync(TestStatus.Pass));
@@ -63,12 +65,18 @@ public partial class MainWindow : Window
         AnnotationCanvas.LoadCapture(capture, _vm.Settings.StampMetadataWatermark);
         if (capture is null)
         {
-            CaptureMetadataLine.Text = "No screenshot selected";
+            CaptureMetadataLine.Text = Strings.Get("NoScreenshotSelected");
             return;
         }
 
         var shaShort = capture.Sha256Hash.Length >= 12 ? capture.Sha256Hash[..12] : capture.Sha256Hash;
-        CaptureMetadataLine.Text = $"{capture.EvidenceCode}  •  {capture.CapturedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}  •  Window: {capture.WindowTitle}  •  Tester: {capture.TesterId}  •  SHA256: {shaShort}...";
+        CaptureMetadataLine.Text = Strings.Format(
+            "MetadataLineFmt",
+            capture.EvidenceCode,
+            capture.CapturedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture),
+            capture.WindowTitle,
+            capture.TesterId,
+            shaShort);
     }
 
     public Task TriggerCaptureFromHudAsync() => TriggerCaptureAsync(_vm.Settings.DefaultCaptureMode);
@@ -176,7 +184,7 @@ public partial class MainWindow : Window
     {
         if (!_vm.HasActiveSession)
         {
-            MessageBox.Show(this, "Please import a workbook or load the Sample SAP UAT session before exporting.", "No Active Session", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, Strings.Get("NoActiveSessionBody"), Strings.Get("NoActiveSessionTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -206,9 +214,9 @@ public partial class MainWindow : Window
 
     private void FilterChip_Checked(object sender, RoutedEventArgs e)
     {
-        if (sender is RadioButton rb && rb.Content is string label && _vm is not null)
+        if (sender is RadioButton rb && rb.Tag is string filterKey && _vm is not null)
         {
-            _vm.StatusFilter = label;
+            _vm.StatusFilter = filterKey;
         }
     }
 
