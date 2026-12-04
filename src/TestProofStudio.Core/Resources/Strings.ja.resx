@@ -1,0 +1,645 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>TestProof Studio — オフライン QA・UAT エビデンスワークベンチ</value>
+  </data>
+  <data name="AppBrand" xml:space="preserve">
+    <value>TestProof Studio</value>
+  </data>
+  <data name="OfflineNdaBadge" xml:space="preserve">
+    <value>オフライン NDA</value>
+  </data>
+  <data name="NoWorkbookLoaded" xml:space="preserve">
+    <value>ワークブック未読み込み</value>
+  </data>
+  <data name="NoWorkbookSubtitle" xml:space="preserve">
+    <value>クライアントの Excel ブックを読み込むか、SAP UAT サンプルを開いて開始してください</value>
+  </data>
+  <data name="BtnImportExcel" xml:space="preserve">
+    <value>📂 Excel 読込</value>
+  </data>
+  <data name="BtnSampleSap" xml:space="preserve">
+    <value>✨ SAP UAT サンプル</value>
+  </data>
+  <data name="BtnFloatingHud" xml:space="preserve">
+    <value>🪟 フローティング HUD</value>
+  </data>
+  <data name="BtnExportPack" xml:space="preserve">
+    <value>📦 パック出力</value>
+  </data>
+  <data name="BtnSettings" xml:space="preserve">
+    <value>⚙ 設定</value>
+  </data>
+  <data name="RecentSessionsTooltip" xml:space="preserve">
+    <value>保存済みの SQLite セッションを切り替え</value>
+  </data>
+  <data name="ExecutionProgress" xml:space="preserve">
+    <value>実行進捗</value>
+  </data>
+  <data name="StatusAll" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="StatusNotRun" xml:space="preserve">
+    <value>未実行</value>
+  </data>
+  <data name="StatusPass" xml:space="preserve">
+    <value>合格</value>
+  </data>
+  <data name="StatusFail" xml:space="preserve">
+    <value>不合格</value>
+  </data>
+  <data name="StatusBlocked" xml:space="preserve">
+    <value>ブロック</value>
+  </data>
+  <data name="SearchTooltip" xml:space="preserve">
+    <value>テストケースID、タイトル、手順、期待結果で絞り込み</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>テストケースを検索...</value>
+  </data>
+  <data name="ToolSelect" xml:space="preserve">
+    <value>↖ 選択</value>
+  </data>
+  <data name="ToolArrow" xml:space="preserve">
+    <value>↗ 矢印</value>
+  </data>
+  <data name="ToolBox" xml:space="preserve">
+    <value>▭ 四角</value>
+  </data>
+  <data name="ToolOval" xml:space="preserve">
+    <value>◯ 楕円</value>
+  </data>
+  <data name="ToolStep" xml:space="preserve">
+    <value>① 番号</value>
+  </data>
+  <data name="ToolHighlight" xml:space="preserve">
+    <value>🖍 蛍光</value>
+  </data>
+  <data name="ToolText" xml:space="preserve">
+    <value>T テキスト</value>
+  </data>
+  <data name="ToolPen" xml:space="preserve">
+    <value>✎ ペン</value>
+  </data>
+  <data name="ToolBlur" xml:space="preserve">
+    <value>░ ぼかし</value>
+  </data>
+  <data name="ToolRedact" xml:space="preserve">
+    <value>■ 黒塗り</value>
+  </data>
+  <data name="BtnUndo" xml:space="preserve">
+    <value>↶ 元に戻す</value>
+  </data>
+  <data name="BtnRedo" xml:space="preserve">
+    <value>↷ やり直し</value>
+  </data>
+  <data name="BtnDelete" xml:space="preserve">
+    <value>🗑 削除</value>
+  </data>
+  <data name="BtnClear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="BtnFit" xml:space="preserve">
+    <value>全体表示</value>
+  </data>
+  <data name="BtnDeleteShot" xml:space="preserve">
+    <value>画像削除</value>
+  </data>
+  <data name="NoScreenshotSelected" xml:space="preserve">
+    <value>スクリーンショット未選択</value>
+  </data>
+  <data name="EmptyCanvasTitle" xml:space="preserve">
+    <value>この手順のスクリーンショットがありません</value>
+  </data>
+  <data name="EmptyCanvasBody" xml:space="preserve">
+    <value>対象アプリ（SAP、NetSuite、Workday、ブラウザ）でグローバルホットキーを押すか、右側のキャプチャボタンを使用してください。</value>
+  </data>
+  <data name="SectionCaptureScreenshot" xml:space="preserve">
+    <value>スクリーンショット取得</value>
+  </data>
+  <data name="BtnCaptureActiveWindowFmt" xml:space="preserve">
+    <value>📸 アクティブウィンドウ ({0})</value>
+  </data>
+  <data name="BtnRegionSnip" xml:space="preserve">
+    <value>✂ 範囲選択</value>
+  </data>
+  <data name="BtnFullDisplay" xml:space="preserve">
+    <value>🖥 全画面</value>
+  </data>
+  <data name="SectionStepVerdict" xml:space="preserve">
+    <value>手順の判定</value>
+  </data>
+  <data name="BtnPass" xml:space="preserve">
+    <value>✓ 合格</value>
+  </data>
+  <data name="BtnFail" xml:space="preserve">
+    <value>✕ 不合格</value>
+  </data>
+  <data name="BtnBlocked" xml:space="preserve">
+    <value>⏸ ブロック</value>
+  </data>
+  <data name="BtnResetNotRun" xml:space="preserve">
+    <value>↺ 未実行にリセット</value>
+  </data>
+  <data name="LabelScenario" xml:space="preserve">
+    <value>シナリオ</value>
+  </data>
+  <data name="LabelStepAction" xml:space="preserve">
+    <value>実行手順</value>
+  </data>
+  <data name="DefaultStepActionHint" xml:space="preserve">
+    <value>開始するにはテスト手順を選択または読み込んでください。</value>
+  </data>
+  <data name="LabelExpectedResult" xml:space="preserve">
+    <value>期待される結果</value>
+  </data>
+  <data name="LabelActualResult" xml:space="preserve">
+    <value>実際の結果</value>
+  </data>
+  <data name="LabelTesterNotes" xml:space="preserve">
+    <value>テスターメモ / 不具合番号</value>
+  </data>
+  <data name="LabelLastExecuted" xml:space="preserve">
+    <value>最終実行: </value>
+  </data>
+  <data name="NotExecuted" xml:space="preserve">
+    <value>未実行</value>
+  </data>
+  <data name="BtnPrevStep" xml:space="preserve">
+    <value>◀ 前の手順</value>
+  </data>
+  <data name="BtnNextStep" xml:space="preserve">
+    <value>次の手順 ▶</value>
+  </data>
+  <data name="StatusBarReady" xml:space="preserve">
+    <value>準備完了 — オフライン NDA モード（クラウド送信なし）</value>
+  </data>
+  <data name="StatusBarFooterFmt" xml:space="preserve">
+    <value>SQLite 自動保存有効  •  キャプチャ: {0}  •  判定: Ctrl+Shift+1/2/3</value>
+  </data>
+  <data name="StatusShortcutUnavailableFmt" xml:space="preserve">
+    <value>ショートカット {0} は使用できません。</value>
+  </data>
+  <data name="StatusRecoveredFmt" xml:space="preserve">
+    <value>前回のセッションを復元しました: {0} ({1} 件)</value>
+  </data>
+  <data name="StatusImportedFmt" xml:space="preserve">
+    <value>{1} から {0} 件の手順を読み込みました</value>
+  </data>
+  <data name="StatusMarkedFmt" xml:space="preserve">
+    <value>{0} 手順 {1} を「{2}」に設定しました</value>
+  </data>
+  <data name="StatusSelectStepBeforeCapture" xml:space="preserve">
+    <value>スクリーンショットを撮る前にテスト手順を選択または読み込んでください。</value>
+  </data>
+  <data name="StatusImportWorkbookFirst" xml:space="preserve">
+    <value>先に Excel ブックを読み込むか、SAP UAT サンプルを開いてください。</value>
+  </data>
+  <data name="StatusTrialVerdictLimit" xml:space="preserve">
+    <value>無料試用版は 10 テストケースまでです。11 件目以降はライセンスを有効化してください。</value>
+  </data>
+  <data name="StatusTrialCaptureLimit" xml:space="preserve">
+    <value>無料試用版は 10 テストケースまでです。11 件目以降の撮影にはライセンスが必要です。</value>
+  </data>
+  <data name="StatusCapturedFmt" xml:space="preserve">
+    <value>{0} ({1}×{2}) を「{3}」から取得しました</value>
+  </data>
+  <data name="StatusCaptureFailedFmt" xml:space="preserve">
+    <value>キャプチャ失敗: {0}</value>
+  </data>
+  <data name="StatusSavedAnnotationsFmt" xml:space="preserve">
+    <value>{0} の注釈を保存しました</value>
+  </data>
+  <data name="StatusDeletedCaptureFmt" xml:space="preserve">
+    <value>スクリーンショット {0} を削除しました</value>
+  </data>
+  <data name="StatusSettingsSavedFmt" xml:space="preserve">
+    <value>設定を保存しました (ホットキー: {0})</value>
+  </data>
+  <data name="StatusLicenseUpdatedFmt" xml:space="preserve">
+    <value>ライセンスを更新しました: {0}</value>
+  </data>
+  <data name="LicenseBadgeFounding" xml:space="preserve">
+    <value>創設ライセンス</value>
+  </data>
+  <data name="LicenseBadgeSingle" xml:space="preserve">
+    <value>Pro シングルライセンス</value>
+  </data>
+  <data name="LicenseBadgeTeam5" xml:space="preserve">
+    <value>チーム 5席ライセンス</value>
+  </data>
+  <data name="LicenseBadgeTrialFmt" xml:space="preserve">
+    <value>無料試用 ({0}/{1} 件)</value>
+  </data>
+  <data name="CaptureCountFmt" xml:space="preserve">
+    <value>{0} 枚</value>
+  </data>
+  <data name="MetadataLineFmt" xml:space="preserve">
+    <value>{0}  •  {1}  •  ウィンドウ: {2}  •  テスター: {3}  •  SHA256: {4}...</value>
+  </data>
+  <data name="NoActiveSessionTitle" xml:space="preserve">
+    <value>アクティブなセッションがありません</value>
+  </data>
+  <data name="NoActiveSessionBody" xml:space="preserve">
+    <value>出力する前に Excel ブックを読み込むか SAP UAT サンプルを開いてください。</value>
+  </data>
+  <data name="HudTitle" xml:space="preserve">
+    <value>TestProof HUD</value>
+  </data>
+  <data name="HudAlwaysOnTop" xml:space="preserve">
+    <value>  •  常に最前面</value>
+  </data>
+  <data name="HudOpenStudio" xml:space="preserve">
+    <value>Studio を開く</value>
+  </data>
+  <data name="HudNoActiveStep" xml:space="preserve">
+    <value>手順が選択されていません</value>
+  </data>
+  <data name="HudEmptyDesc" xml:space="preserve">
+    <value>TestProof Studio で Excel ブックを読み込んでください。</value>
+  </data>
+  <data name="HudPrev" xml:space="preserve">
+    <value>◀ 前へ</value>
+  </data>
+  <data name="HudNext" xml:space="preserve">
+    <value>次へ ▶</value>
+  </data>
+  <data name="HudCaptureFmt" xml:space="preserve">
+    <value>📸 撮影 ({0})</value>
+  </data>
+  <data name="RegionHint" xml:space="preserve">
+    <value>ドラッグして範囲を選択  •  ESC でキャンセル</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>TestProof Studio — 設定</value>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>スタジオ・キャプチャ設定</value>
+  </data>
+  <data name="SettingsSub" xml:space="preserve">
+    <value>すべての設定と証跡はローカル PC 内のみに保存されます。</value>
+  </data>
+  <data name="SettingsLanguageLabel" xml:space="preserve">
+    <value>表示言語</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>自動（Windows システム設定）</value>
+  </data>
+  <data name="SettingsTesterLabel" xml:space="preserve">
+    <value>既定のテスター ID（画像・出力に記録）</value>
+  </data>
+  <data name="SettingsModifiersLabel" xml:space="preserve">
+    <value>グローバルホットキー修飾キー</value>
+  </data>
+  <data name="SettingsKeyLabel" xml:space="preserve">
+    <value>キー</value>
+  </data>
+  <data name="SettingsCaptureModeLabel" xml:space="preserve">
+    <value>既定のキャプチャモード</value>
+  </data>
+  <data name="CaptureModeActiveWindow" xml:space="preserve">
+    <value>アクティブウィンドウ (Windows Graphics Capture)</value>
+  </data>
+  <data name="CaptureModeRegion" xml:space="preserve">
+    <value>画面範囲選択</value>
+  </data>
+  <data name="CaptureModeFullScreen" xml:space="preserve">
+    <value>全画面</value>
+  </data>
+  <data name="SettingsWatermarkCheck" xml:space="preserve">
+    <value>日時・ウィンドウタイトル・テスター ID を画像下部に刻印する</value>
+  </data>
+  <data name="SettingsAutoAdvanceCheck" xml:space="preserve">
+    <value>「合格」にしたら自動的に次の手順へ進む</value>
+  </data>
+  <data name="SettingsMinimizeCheck" xml:space="preserve">
+    <value>キャプチャ前に Studio ウィンドウを最小化する</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="BtnSaveSettings" xml:space="preserve">
+    <value>設定を保存</value>
+  </data>
+  <data name="BtnClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="LicenseTitle" xml:space="preserve">
+    <value>TestProof Studio — ライセンス</value>
+  </data>
+  <data name="LicenseHeader" xml:space="preserve">
+    <value>TestProof Studio ライセンス</value>
+  </data>
+  <data name="LicenseSub" xml:space="preserve">
+    <value>買い切りオフラインライセンス。サブスク・テレメトリ・クラウド依存なし。</value>
+  </data>
+  <data name="LicenseTrialActiveTitle" xml:space="preserve">
+    <value>無料試用版が有効（最大 10 テストケース）</value>
+  </data>
+  <data name="LicenseTrialActiveSub" xml:space="preserve">
+    <value>買い切りキーでテストケース数無制限と完全エクスポートを解除します。</value>
+  </data>
+  <data name="LicenseNameLabel" xml:space="preserve">
+    <value>ライセンス所有者 / 組織名</value>
+  </data>
+  <data name="LicenseKeyLabel" xml:space="preserve">
+    <value>オフラインライセンスキー</value>
+  </data>
+  <data name="BtnActivateKey" xml:space="preserve">
+    <value>キーを有効化</value>
+  </data>
+  <data name="LicenseActiveTitleFmt" xml:space="preserve">
+    <value>{0} 有効（{1} 席）</value>
+  </data>
+  <data name="LicenseActiveSubFmt" xml:space="preserve">
+    <value>登録名: {0} • テストケース数無制限が有効です。</value>
+  </data>
+  <data name="LicenseEnterKey" xml:space="preserve">
+    <value>ライセンスキーを入力してください。</value>
+  </data>
+  <data name="LicenseInvalidFormat" xml:space="preserve">
+    <value>キー形式が無効です。TPS1-XXXX-XX-XXXXXX-XXXXXXXX の形式で入力してください。</value>
+  </data>
+  <data name="LicenseInvalidTier" xml:space="preserve">
+    <value>ライセンス種別または席数が認識できません。</value>
+  </data>
+  <data name="LicenseInvalidSignature" xml:space="preserve">
+    <value>ライセンスキーの署名検証に失敗しました。</value>
+  </data>
+  <data name="LicenseActivatedFmt" xml:space="preserve">
+    <value>{0}（{1} 席）を有効化しました。</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>クライアント Excel ブックの読み込み</value>
+  </data>
+  <data name="ImportSub" xml:space="preserve">
+    <value>列を一度マッピングするだけで、元の書式や数式を保持したまま結果を書き戻せます。</value>
+  </data>
+  <data name="BtnBrowseXlsx" xml:space="preserve">
+    <value>.xlsx を選択...</value>
+  </data>
+  <data name="ImportSessionName" xml:space="preserve">
+    <value>セッション名</value>
+  </data>
+  <data name="ImportClientName" xml:space="preserve">
+    <value>クライアント名</value>
+  </data>
+  <data name="ImportEnvironment" xml:space="preserve">
+    <value>環境</value>
+  </data>
+  <data name="ImportTesterId" xml:space="preserve">
+    <value>テスター ID</value>
+  </data>
+  <data name="ImportWorksheet" xml:space="preserve">
+    <value>ワークシート</value>
+  </data>
+  <data name="ImportHeaderRow" xml:space="preserve">
+    <value>見出し行</value>
+  </data>
+  <data name="ImportInputCols" xml:space="preserve">
+    <value>入力列（読み込み）</value>
+  </data>
+  <data name="ImportOutputCols" xml:space="preserve">
+    <value>書き戻し列（出力）</value>
+  </data>
+  <data name="ColTestCaseId" xml:space="preserve">
+    <value>テストケース ID</value>
+  </data>
+  <data name="ColTitle" xml:space="preserve">
+    <value>タイトル / シナリオ</value>
+  </data>
+  <data name="ColStepNo" xml:space="preserve">
+    <value>手順番号</value>
+  </data>
+  <data name="ColStepDesc" xml:space="preserve">
+    <value>手順内容 / 操作 *</value>
+  </data>
+  <data name="ColExpected" xml:space="preserve">
+    <value>期待される結果</value>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>ステータス（合格/不合格/ブロック）</value>
+  </data>
+  <data name="ColActual" xml:space="preserve">
+    <value>実際の結果</value>
+  </data>
+  <data name="ColNotes" xml:space="preserve">
+    <value>テスターメモ</value>
+  </data>
+  <data name="ColEvidenceRef" xml:space="preserve">
+    <value>証跡参照</value>
+  </data>
+  <data name="ColOptionNone" xml:space="preserve">
+    <value>（なし）</value>
+  </data>
+  <data name="ColOptionAutoCreate" xml:space="preserve">
+    <value>（出力時に新しい列を自動作成）</value>
+  </data>
+  <data name="ImportPreviewDefault" xml:space="preserve">
+    <value>シートプレビュー</value>
+  </data>
+  <data name="ImportSummaryDefault" xml:space="preserve">
+    <value>.xlsx ファイルを選択してシートと列をプレビューします。</value>
+  </data>
+  <data name="ImportSummaryFmt" xml:space="preserve">
+    <value>{0} 行目に見出しを検出しました。約 {1} 行を読み込めます。</value>
+  </data>
+  <data name="BtnImportCases" xml:space="preserve">
+    <value>テストケースを取り込む</value>
+  </data>
+  <data name="ImportMappingRequiredTitle" xml:space="preserve">
+    <value>列マッピングが必要です</value>
+  </data>
+  <data name="ImportMappingRequiredBody" xml:space="preserve">
+    <value>テストケース ID・タイトル・手順のいずれか1列以上を指定してください。</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>証跡パックのエクスポート</value>
+  </data>
+  <data name="ExportHeader" xml:space="preserve">
+    <value>クライアント提出用エビデンスパックの出力</value>
+  </data>
+  <data name="ExportSectionFormats" xml:space="preserve">
+    <value>出力形式</value>
+  </data>
+  <data name="ExportCheckExcel" xml:space="preserve">
+    <value>記入済み Excel ブック（.xlsx 書き戻し + TestProof Evidence シート）</value>
+  </data>
+  <data name="ExportCheckPdf" xml:space="preserve">
+    <value>承認用 PDF レポート (.pdf)</value>
+  </data>
+  <data name="ExportCheckWord" xml:space="preserve">
+    <value>編集可能な Word 証跡パック (.docx)</value>
+  </data>
+  <data name="ExportCheckZip" xml:space="preserve">
+    <value>監査用 ZIP バンドル（PNG 画像 + SHA-256 マニフェスト）</value>
+  </data>
+  <data name="ExportOutputFolder" xml:space="preserve">
+    <value>出力先フォルダ</value>
+  </data>
+  <data name="ExportBaseFileName" xml:space="preserve">
+    <value>基本ファイル名</value>
+  </data>
+  <data name="ExportCheckWatermark" xml:space="preserve">
+    <value>出力画像の下部に日時・ウィンドウタイトル・テスター ID を刻印する</value>
+  </data>
+  <data name="ExportCheckIncludeNotRun" xml:space="preserve">
+    <value>未実行の手順も Word / PDF レポートに含める</value>
+  </data>
+  <data name="ExportCheckOpenFolder" xml:space="preserve">
+    <value>出力完了後にフォルダを開く</value>
+  </data>
+  <data name="BtnGenerateExport" xml:space="preserve">
+    <value>証跡パックを生成</value>
+  </data>
+  <data name="ExportRunning" xml:space="preserve">
+    <value>ブック・レポート・SHA-256 バンドルを生成中...</value>
+  </data>
+  <data name="ExportResultFmt" xml:space="preserve">
+    <value>{0} 件のテストケースと {1} 枚の画像を出力しました。</value>
+  </data>
+  <data name="ExportTrialCappedNote" xml:space="preserve">
+    <value>（試用制限: 最初の 10 件まで出力。無制限出力にはライセンスが必要です。）</value>
+  </data>
+  <data name="ExportCompleteTitle" xml:space="preserve">
+    <value>エクスポート完了</value>
+  </data>
+  <data name="ExportSavedToFmt" xml:space="preserve">
+    <value>保存先:</value>
+  </data>
+  <data name="ExportFailedFmt" xml:space="preserve">
+    <value>エクスポート失敗: {0}</value>
+  </data>
+  <data name="ExportFormatRequiredTitle" xml:space="preserve">
+    <value>出力形式を選択してください</value>
+  </data>
+  <data name="ExportFormatRequiredBody" xml:space="preserve">
+    <value>1 つ以上の出力形式を選択してください。</value>
+  </data>
+  <data name="ExportFileNameRequiredTitle" xml:space="preserve">
+    <value>ファイル名を入力してください</value>
+  </data>
+  <data name="ExportFileNameRequiredBody" xml:space="preserve">
+    <value>基本ファイル名を入力してください。</value>
+  </data>
+  <data name="ExportInvalidFileNameTitle" xml:space="preserve">
+    <value>無効なファイル名</value>
+  </data>
+  <data name="ExportInvalidFileNameBody" xml:space="preserve">
+    <value>基本ファイル名に Windows で使用できない文字が含まれています。</value>
+  </data>
+  <data name="ExportOutputFolderRequiredTitle" xml:space="preserve">
+    <value>出力フォルダを指定してください</value>
+  </data>
+  <data name="ExportOutputFolderRequiredBody" xml:space="preserve">
+    <value>出力先フォルダを指定してください。</value>
+  </data>
+  <data name="ReportBannerTitle" xml:space="preserve">
+    <value>TestProof Studio — UAT エビデンスパック</value>
+  </data>
+  <data name="ReportClientOrg" xml:space="preserve">
+    <value>クライアント / 組織</value>
+  </data>
+  <data name="ReportSourceWorkbook" xml:space="preserve">
+    <value>元のワークブック</value>
+  </data>
+  <data name="ReportManualSession" xml:space="preserve">
+    <value>手動セッション</value>
+  </data>
+  <data name="ReportGenerated" xml:space="preserve">
+    <value>作成日時</value>
+  </data>
+  <data name="ReportExecutionSummary" xml:space="preserve">
+    <value>実行サマリー</value>
+  </data>
+  <data name="ReportDetailedStepEvidence" xml:space="preserve">
+    <value>手順別詳細エビデンス</value>
+  </data>
+  <data name="ReportTotalSteps" xml:space="preserve">
+    <value>総手順数</value>
+  </data>
+  <data name="ReportTotal" xml:space="preserve">
+    <value>合計</value>
+  </data>
+  <data name="ReportScreenshots" xml:space="preserve">
+    <value>画像数</value>
+  </data>
+  <data name="ReportSignOffTitle" xml:space="preserve">
+    <value>UAT 承認・サインオフ</value>
+  </data>
+  <data name="ReportReviewedBy" xml:space="preserve">
+    <value>確認・承認者</value>
+  </data>
+  <data name="ReportRoleTitle" xml:space="preserve">
+    <value>役職</value>
+  </data>
+  <data name="ReportSignOffDate" xml:space="preserve">
+    <value>承認日</value>
+  </data>
+  <data name="ReportHashAudit" xml:space="preserve">
+    <value>監査パッケージ ハッシュ検証</value>
+  </data>
+  <data name="ReportHashAuditNote" xml:space="preserve">
+    <value>SHA-256 マニフェストは同梱の証跡 ZIP に含まれています。</value>
+  </data>
+  <data name="ReportPageFooterFmt" xml:space="preserve">
+    <value>TestProof Studio (オフライン NDA モード)   •   {0} / {1} ページ</value>
+  </data>
+  <data name="ReportActionPrefix" xml:space="preserve">
+    <value>手順:</value>
+  </data>
+  <data name="ReportExpectedPrefix" xml:space="preserve">
+    <value>期待値:</value>
+  </data>
+  <data name="ReportActualPrefix" xml:space="preserve">
+    <value>実績:</value>
+  </data>
+  <data name="ReportNotesPrefix" xml:space="preserve">
+    <value>備考:</value>
+  </data>
+  <data name="ReportApprovedByLine" xml:space="preserve">
+    <value>承認者: ________________________________________    承認日: __________________</value>
+  </data>
+  <data name="ExcelEvidenceAuditTitleFmt" xml:space="preserve">
+    <value>TestProof Studio — 証跡監査ログ: {0}</value>
+  </data>
+  <data name="ExcelEvidenceCodeCol" xml:space="preserve">
+    <value>証跡コード</value>
+  </data>
+  <data name="ExcelExecutedAtCol" xml:space="preserve">
+    <value>実行日時</value>
+  </data>
+  <data name="ExcelCapturedAtCol" xml:space="preserve">
+    <value>撮影日時</value>
+  </data>
+  <data name="ExcelWindowTitleCol" xml:space="preserve">
+    <value>ウィンドウタイトル</value>
+  </data>
+  <data name="ExcelNoScreenshot" xml:space="preserve">
+    <value>画像なし</value>
+  </data>
+  <data name="RendererRedacted" xml:space="preserve">
+    <value>黒塗り済み</value>
+  </data>
+  <data name="RendererScreenCapture" xml:space="preserve">
+    <value>画面キャプチャ</value>
+  </data>
+  <data name="RendererTesterPrefix" xml:space="preserve">
+    <value>テスター</value>
+  </data>
+  <data name="RendererWindowPrefix" xml:space="preserve">
+    <value>ウィンドウ</value>
+  </data>
+</root>

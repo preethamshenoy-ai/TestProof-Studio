@@ -1,8 +1,10 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using TestProofStudio.App.Services;
 using TestProofStudio.App.ViewModels;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 
 namespace TestProofStudio.App.Views;
 
@@ -23,14 +25,18 @@ public partial class FloatingPanelWindow : Window
         Top = workArea.Bottom - 235;
 
         _vm.PropertyChanged += ViewModel_PropertyChanged;
+        LocalizationManager.Instance.CultureChanged += OnCultureChanged;
         RefreshDisplay();
     }
 
     protected override void OnClosed(EventArgs e)
     {
         _vm.PropertyChanged -= ViewModel_PropertyChanged;
+        LocalizationManager.Instance.CultureChanged -= OnCultureChanged;
         base.OnClosed(e);
     }
+
+    private void OnCultureChanged() => Dispatcher.Invoke(RefreshDisplay);
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -42,17 +48,17 @@ public partial class FloatingPanelWindow : Window
 
     public void RefreshDisplay()
     {
-        CaptureButton.Content = $"📸 Capture ({_vm.HotkeyLabel})";
+        CaptureButton.Content = Strings.Format("HudCaptureFmt", _vm.HotkeyLabel);
         var tc = _vm.SelectedTestCase;
         if (tc is null)
         {
-            StepHeaderText.Text = "No active test step";
-            StepDescriptionText.Text = "Import an Excel workbook in TestProof Studio.";
+            StepHeaderText.Text = Strings.Get("HudNoActiveStep");
+            StepDescriptionText.Text = Strings.Get("HudEmptyDesc");
             StepStatusText.Text = "—";
             return;
         }
 
-        StepHeaderText.Text = $"{tc.TestCaseId} • Step {tc.StepNumber} ({tc.Captures.Count} img)";
+        StepHeaderText.Text = $"{tc.TestCaseId} • {Strings.Get("ColStepNo")} {tc.StepNumber} ({Strings.Format("CaptureCountFmt", tc.Captures.Count)})";
         StepDescriptionText.Text = string.IsNullOrWhiteSpace(tc.StepDescription) ? tc.Title : tc.StepDescription;
         StepStatusText.Text = tc.StatusLabel;
         StepStatusText.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(tc.StatusColorHex)!;

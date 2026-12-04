@@ -1,0 +1,645 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>TestProof Studio — Banco de trabajo sin conexión para evidencias QA y UAT</value>
+  </data>
+  <data name="AppBrand" xml:space="preserve">
+    <value>TestProof Studio</value>
+  </data>
+  <data name="OfflineNdaBadge" xml:space="preserve">
+    <value>NDA SIN CONEXIÓN</value>
+  </data>
+  <data name="NoWorkbookLoaded" xml:space="preserve">
+    <value>Ningún libro cargado</value>
+  </data>
+  <data name="NoWorkbookSubtitle" xml:space="preserve">
+    <value>Importe un libro Excel del cliente o cargue la muestra SAP UAT</value>
+  </data>
+  <data name="BtnImportExcel" xml:space="preserve">
+    <value>📂 Importar Excel</value>
+  </data>
+  <data name="BtnSampleSap" xml:space="preserve">
+    <value>✨ Muestra SAP UAT</value>
+  </data>
+  <data name="BtnFloatingHud" xml:space="preserve">
+    <value>🪟 HUD flotante</value>
+  </data>
+  <data name="BtnExportPack" xml:space="preserve">
+    <value>📦 Exportar paquete</value>
+  </data>
+  <data name="BtnSettings" xml:space="preserve">
+    <value>⚙ Configuración</value>
+  </data>
+  <data name="RecentSessionsTooltip" xml:space="preserve">
+    <value>Cambiar entre sesiones SQLite guardadas</value>
+  </data>
+  <data name="ExecutionProgress" xml:space="preserve">
+    <value>Progreso de ejecución</value>
+  </data>
+  <data name="StatusAll" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="StatusNotRun" xml:space="preserve">
+    <value>Pendiente</value>
+  </data>
+  <data name="StatusPass" xml:space="preserve">
+    <value>Aprobado</value>
+  </data>
+  <data name="StatusFail" xml:space="preserve">
+    <value>Fallido</value>
+  </data>
+  <data name="StatusBlocked" xml:space="preserve">
+    <value>Bloqueado</value>
+  </data>
+  <data name="SearchTooltip" xml:space="preserve">
+    <value>Filtrar por ID, título, paso o resultado esperado</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Buscar casos de prueba...</value>
+  </data>
+  <data name="ToolSelect" xml:space="preserve">
+    <value>↖ Selec.</value>
+  </data>
+  <data name="ToolArrow" xml:space="preserve">
+    <value>↗ Flecha</value>
+  </data>
+  <data name="ToolBox" xml:space="preserve">
+    <value>▭ Cuadro</value>
+  </data>
+  <data name="ToolOval" xml:space="preserve">
+    <value>◯ Óvalo</value>
+  </data>
+  <data name="ToolStep" xml:space="preserve">
+    <value>① Paso</value>
+  </data>
+  <data name="ToolHighlight" xml:space="preserve">
+    <value>🖍 Resaltar</value>
+  </data>
+  <data name="ToolText" xml:space="preserve">
+    <value>T Texto</value>
+  </data>
+  <data name="ToolPen" xml:space="preserve">
+    <value>✎ Lápiz</value>
+  </data>
+  <data name="ToolBlur" xml:space="preserve">
+    <value>░ Difuminar</value>
+  </data>
+  <data name="ToolRedact" xml:space="preserve">
+    <value>■ Censurar</value>
+  </data>
+  <data name="BtnUndo" xml:space="preserve">
+    <value>↶ Deshacer</value>
+  </data>
+  <data name="BtnRedo" xml:space="preserve">
+    <value>↷ Rehacer</value>
+  </data>
+  <data name="BtnDelete" xml:space="preserve">
+    <value>🗑 Elim</value>
+  </data>
+  <data name="BtnClear" xml:space="preserve">
+    <value>Limpiar</value>
+  </data>
+  <data name="BtnFit" xml:space="preserve">
+    <value>Ajustar</value>
+  </data>
+  <data name="BtnDeleteShot" xml:space="preserve">
+    <value>Eliminar captura</value>
+  </data>
+  <data name="NoScreenshotSelected" xml:space="preserve">
+    <value>Ninguna captura seleccionada</value>
+  </data>
+  <data name="EmptyCanvasTitle" xml:space="preserve">
+    <value>No hay captura para este paso</value>
+  </data>
+  <data name="EmptyCanvasBody" xml:space="preserve">
+    <value>Pulse el atajo global en su aplicación objetivo (SAP, NetSuite, Workday, navegador) o use los botones de la derecha.</value>
+  </data>
+  <data name="SectionCaptureScreenshot" xml:space="preserve">
+    <value>CAPTURAR PANTALLA</value>
+  </data>
+  <data name="BtnCaptureActiveWindowFmt" xml:space="preserve">
+    <value>📸 Ventana activa ({0})</value>
+  </data>
+  <data name="BtnRegionSnip" xml:space="preserve">
+    <value>✂ Región</value>
+  </data>
+  <data name="BtnFullDisplay" xml:space="preserve">
+    <value>🖥 Pantalla completa</value>
+  </data>
+  <data name="SectionStepVerdict" xml:space="preserve">
+    <value>VEREDICTO DEL PASO</value>
+  </data>
+  <data name="BtnPass" xml:space="preserve">
+    <value>✓ Aprobado</value>
+  </data>
+  <data name="BtnFail" xml:space="preserve">
+    <value>✕ Fallido</value>
+  </data>
+  <data name="BtnBlocked" xml:space="preserve">
+    <value>⏸ Bloqueado</value>
+  </data>
+  <data name="BtnResetNotRun" xml:space="preserve">
+    <value>↺ Restablecer a Pendiente</value>
+  </data>
+  <data name="LabelScenario" xml:space="preserve">
+    <value>Escenario</value>
+  </data>
+  <data name="LabelStepAction" xml:space="preserve">
+    <value>Acción del paso</value>
+  </data>
+  <data name="DefaultStepActionHint" xml:space="preserve">
+    <value>Seleccione o importe un paso para comenzar.</value>
+  </data>
+  <data name="LabelExpectedResult" xml:space="preserve">
+    <value>Resultado esperado</value>
+  </data>
+  <data name="LabelActualResult" xml:space="preserve">
+    <value>Resultado real</value>
+  </data>
+  <data name="LabelTesterNotes" xml:space="preserve">
+    <value>Notas / Ref. de defecto</value>
+  </data>
+  <data name="LabelLastExecuted" xml:space="preserve">
+    <value>Última ejecución: </value>
+  </data>
+  <data name="NotExecuted" xml:space="preserve">
+    <value>No ejecutado</value>
+  </data>
+  <data name="BtnPrevStep" xml:space="preserve">
+    <value>◀ Anterior</value>
+  </data>
+  <data name="BtnNextStep" xml:space="preserve">
+    <value>Siguiente ▶</value>
+  </data>
+  <data name="StatusBarReady" xml:space="preserve">
+    <value>Listo — Modo NDA sin conexión (sin subidas a la nube)</value>
+  </data>
+  <data name="StatusBarFooterFmt" xml:space="preserve">
+    <value>Autoguardado SQLite activo  •  Captura: {0}  •  Veredictos: Ctrl+Mayús+1/2/3</value>
+  </data>
+  <data name="StatusShortcutUnavailableFmt" xml:space="preserve">
+    <value>El atajo {0} no está disponible.</value>
+  </data>
+  <data name="StatusRecoveredFmt" xml:space="preserve">
+    <value>Última sesión recuperada: {0} ({1} pasos)</value>
+  </data>
+  <data name="StatusImportedFmt" xml:space="preserve">
+    <value>{0} pasos importados desde {1}</value>
+  </data>
+  <data name="StatusMarkedFmt" xml:space="preserve">
+    <value>{0} paso {1} marcado como {2}</value>
+  </data>
+  <data name="StatusSelectStepBeforeCapture" xml:space="preserve">
+    <value>Importe o seleccione un paso antes de capturar.</value>
+  </data>
+  <data name="StatusImportWorkbookFirst" xml:space="preserve">
+    <value>Importe primero un libro Excel o cargue la muestra SAP UAT.</value>
+  </data>
+  <data name="StatusTrialVerdictLimit" xml:space="preserve">
+    <value>La prueba gratuita cubre 10 casos. Active una licencia para el paso 11+.</value>
+  </data>
+  <data name="StatusTrialCaptureLimit" xml:space="preserve">
+    <value>La prueba gratuita cubre 10 casos. Active una licencia para capturar el paso 11+.</value>
+  </data>
+  <data name="StatusCapturedFmt" xml:space="preserve">
+    <value>Capturada {0} ({1}×{2}) desde «{3}»</value>
+  </data>
+  <data name="StatusCaptureFailedFmt" xml:space="preserve">
+    <value>Error al capturar: {0}</value>
+  </data>
+  <data name="StatusSavedAnnotationsFmt" xml:space="preserve">
+    <value>Anotaciones guardadas en {0}</value>
+  </data>
+  <data name="StatusDeletedCaptureFmt" xml:space="preserve">
+    <value>Captura {0} eliminada</value>
+  </data>
+  <data name="StatusSettingsSavedFmt" xml:space="preserve">
+    <value>Configuración guardada (atajo: {0})</value>
+  </data>
+  <data name="StatusLicenseUpdatedFmt" xml:space="preserve">
+    <value>Licencia actualizada: {0}</value>
+  </data>
+  <data name="LicenseBadgeFounding" xml:space="preserve">
+    <value>Licencia Fundador</value>
+  </data>
+  <data name="LicenseBadgeSingle" xml:space="preserve">
+    <value>Licencia Pro Individual</value>
+  </data>
+  <data name="LicenseBadgeTeam5" xml:space="preserve">
+    <value>Licencia Equipo 5 puestos</value>
+  </data>
+  <data name="LicenseBadgeTrialFmt" xml:space="preserve">
+    <value>Prueba gratuita ({0}/{1} casos)</value>
+  </data>
+  <data name="CaptureCountFmt" xml:space="preserve">
+    <value>{0} img</value>
+  </data>
+  <data name="MetadataLineFmt" xml:space="preserve">
+    <value>{0}  •  {1}  •  Ventana: {2}  •  Tester: {3}  •  SHA256: {4}...</value>
+  </data>
+  <data name="NoActiveSessionTitle" xml:space="preserve">
+    <value>Sin sesión activa</value>
+  </data>
+  <data name="NoActiveSessionBody" xml:space="preserve">
+    <value>Importe un libro o cargue la sesión de muestra SAP UAT antes de exportar.</value>
+  </data>
+  <data name="HudTitle" xml:space="preserve">
+    <value>HUD TestProof</value>
+  </data>
+  <data name="HudAlwaysOnTop" xml:space="preserve">
+    <value>  •  Siempre visible</value>
+  </data>
+  <data name="HudOpenStudio" xml:space="preserve">
+    <value>Abrir Studio</value>
+  </data>
+  <data name="HudNoActiveStep" xml:space="preserve">
+    <value>Ningún paso activo</value>
+  </data>
+  <data name="HudEmptyDesc" xml:space="preserve">
+    <value>Importe un libro Excel en TestProof Studio.</value>
+  </data>
+  <data name="HudPrev" xml:space="preserve">
+    <value>◀ Ant.</value>
+  </data>
+  <data name="HudNext" xml:space="preserve">
+    <value>Sig. ▶</value>
+  </data>
+  <data name="HudCaptureFmt" xml:space="preserve">
+    <value>📸 Capturar ({0})</value>
+  </data>
+  <data name="RegionHint" xml:space="preserve">
+    <value>Arrastre para seleccionar la región  •  ESC para cancelar</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>TestProof Studio — Configuración</value>
+  </data>
+  <data name="SettingsHeader" xml:space="preserve">
+    <value>Configuración de estudio y captura</value>
+  </data>
+  <data name="SettingsSub" xml:space="preserve">
+    <value>Todos los ajustes y evidencias permanecen 100 % locales.</value>
+  </data>
+  <data name="SettingsLanguageLabel" xml:space="preserve">
+    <value>Idioma de pantalla</value>
+  </data>
+  <data name="LanguageAuto" xml:space="preserve">
+    <value>Automático (Sistema Windows)</value>
+  </data>
+  <data name="SettingsTesterLabel" xml:space="preserve">
+    <value>ID de tester predeterminado (capturas y exportaciones)</value>
+  </data>
+  <data name="SettingsModifiersLabel" xml:space="preserve">
+    <value>Modificadores del atajo</value>
+  </data>
+  <data name="SettingsKeyLabel" xml:space="preserve">
+    <value>Tecla</value>
+  </data>
+  <data name="SettingsCaptureModeLabel" xml:space="preserve">
+    <value>Modo de captura predeterminado</value>
+  </data>
+  <data name="CaptureModeActiveWindow" xml:space="preserve">
+    <value>Ventana activa (Windows Graphics Capture)</value>
+  </data>
+  <data name="CaptureModeRegion" xml:space="preserve">
+    <value>Recorte de región</value>
+  </data>
+  <data name="CaptureModeFullScreen" xml:space="preserve">
+    <value>Pantalla completa</value>
+  </data>
+  <data name="SettingsWatermarkCheck" xml:space="preserve">
+    <value>Estampar fecha, título de ventana e ID de tester</value>
+  </data>
+  <data name="SettingsAutoAdvanceCheck" xml:space="preserve">
+    <value>Avanzar automáticamente al siguiente paso tras Aprobado</value>
+  </data>
+  <data name="SettingsMinimizeCheck" xml:space="preserve">
+    <value>Minimizar Studio antes de capturar</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="BtnSaveSettings" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="BtnClose" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="LicenseTitle" xml:space="preserve">
+    <value>TestProof Studio — Licencias</value>
+  </data>
+  <data name="LicenseHeader" xml:space="preserve">
+    <value>Licencia de TestProof Studio</value>
+  </data>
+  <data name="LicenseSub" xml:space="preserve">
+    <value>Licencia sin conexión de pago único. Sin suscripciones ni nube.</value>
+  </data>
+  <data name="LicenseTrialActiveTitle" xml:space="preserve">
+    <value>Prueba gratuita activa (hasta 10 casos)</value>
+  </data>
+  <data name="LicenseTrialActiveSub" xml:space="preserve">
+    <value>Desbloquee casos ilimitados y exportaciones completas con una clave única.</value>
+  </data>
+  <data name="LicenseNameLabel" xml:space="preserve">
+    <value>Nombre del titular / Organización</value>
+  </data>
+  <data name="LicenseKeyLabel" xml:space="preserve">
+    <value>Clave de licencia sin conexión</value>
+  </data>
+  <data name="BtnActivateKey" xml:space="preserve">
+    <value>Activar clave</value>
+  </data>
+  <data name="LicenseActiveTitleFmt" xml:space="preserve">
+    <value>{0} activa ({1} puestos)</value>
+  </data>
+  <data name="LicenseActiveSubFmt" xml:space="preserve">
+    <value>Con licencia para {0} • Casos ilimitados habilitados.</value>
+  </data>
+  <data name="LicenseEnterKey" xml:space="preserve">
+    <value>Introduzca una clave de licencia.</value>
+  </data>
+  <data name="LicenseInvalidFormat" xml:space="preserve">
+    <value>Formato de clave inválido. Esperado: TPS1-XXXX-XX-XXXXXX-XXXXXXXX.</value>
+  </data>
+  <data name="LicenseInvalidTier" xml:space="preserve">
+    <value>Nivel de licencia o número de puestos no reconocido.</value>
+  </data>
+  <data name="LicenseInvalidSignature" xml:space="preserve">
+    <value>Error en la comprobación de firma de la clave.</value>
+  </data>
+  <data name="LicenseActivatedFmt" xml:space="preserve">
+    <value>Activada {0} ({1} puestos).</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Importar libro Excel del cliente</value>
+  </data>
+  <data name="ImportSub" xml:space="preserve">
+    <value>Asigne las columnas una vez. Se conserva el formato original y se devuelven los resultados al mismo libro.</value>
+  </data>
+  <data name="BtnBrowseXlsx" xml:space="preserve">
+    <value>Examinar .xlsx...</value>
+  </data>
+  <data name="ImportSessionName" xml:space="preserve">
+    <value>Nombre de sesión</value>
+  </data>
+  <data name="ImportClientName" xml:space="preserve">
+    <value>Nombre del cliente</value>
+  </data>
+  <data name="ImportEnvironment" xml:space="preserve">
+    <value>Entorno</value>
+  </data>
+  <data name="ImportTesterId" xml:space="preserve">
+    <value>ID tester</value>
+  </data>
+  <data name="ImportWorksheet" xml:space="preserve">
+    <value>Hoja</value>
+  </data>
+  <data name="ImportHeaderRow" xml:space="preserve">
+    <value>Fila de cabecera</value>
+  </data>
+  <data name="ImportInputCols" xml:space="preserve">
+    <value>COLUMNAS DE ENTRADA (LECTURA)</value>
+  </data>
+  <data name="ImportOutputCols" xml:space="preserve">
+    <value>COLUMNAS DE SALIDA (RETORNO)</value>
+  </data>
+  <data name="ColTestCaseId" xml:space="preserve">
+    <value>ID caso de prueba</value>
+  </data>
+  <data name="ColTitle" xml:space="preserve">
+    <value>Título / Escenario</value>
+  </data>
+  <data name="ColStepNo" xml:space="preserve">
+    <value>N.º paso</value>
+  </data>
+  <data name="ColStepDesc" xml:space="preserve">
+    <value>Descripción / Acción *</value>
+  </data>
+  <data name="ColExpected" xml:space="preserve">
+    <value>Resultado esperado</value>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>Estado (Aprobado/Fallido/Bloqueado)</value>
+  </data>
+  <data name="ColActual" xml:space="preserve">
+    <value>Resultado real</value>
+  </data>
+  <data name="ColNotes" xml:space="preserve">
+    <value>Notas del tester</value>
+  </data>
+  <data name="ColEvidenceRef" xml:space="preserve">
+    <value>Referencia de evidencia</value>
+  </data>
+  <data name="ColOptionNone" xml:space="preserve">
+    <value>(Ninguna)</value>
+  </data>
+  <data name="ColOptionAutoCreate" xml:space="preserve">
+    <value>(Crear columna automáticamente al exportar)</value>
+  </data>
+  <data name="ImportPreviewDefault" xml:space="preserve">
+    <value>Vista previa de hoja</value>
+  </data>
+  <data name="ImportSummaryDefault" xml:space="preserve">
+    <value>Seleccione un archivo .xlsx para inspeccionar hojas y columnas.</value>
+  </data>
+  <data name="ImportSummaryFmt" xml:space="preserve">
+    <value>Cabecera detectada en la fila {0}. Unas {1} filas listas para importar.</value>
+  </data>
+  <data name="BtnImportCases" xml:space="preserve">
+    <value>Importar casos</value>
+  </data>
+  <data name="ImportMappingRequiredTitle" xml:space="preserve">
+    <value>Asignación requerida</value>
+  </data>
+  <data name="ImportMappingRequiredBody" xml:space="preserve">
+    <value>Asigne al menos una columna (ID, título o descripción).</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Exportar paquete de evidencias</value>
+  </data>
+  <data name="ExportHeader" xml:space="preserve">
+    <value>Exportar paquete de evidencias listo para cliente</value>
+  </data>
+  <data name="ExportSectionFormats" xml:space="preserve">
+    <value>FORMATOS DE EXPORTACIÓN</value>
+  </data>
+  <data name="ExportCheckExcel" xml:space="preserve">
+    <value>Libro Excel completado (.xlsx + hoja TestProof Evidence)</value>
+  </data>
+  <data name="ExportCheckPdf" xml:space="preserve">
+    <value>Informe PDF ejecutivo de aprobación (.pdf)</value>
+  </data>
+  <data name="ExportCheckWord" xml:space="preserve">
+    <value>Paquete de evidencias Word editable (.docx)</value>
+  </data>
+  <data name="ExportCheckZip" xml:space="preserve">
+    <value>Paquete de cumplimiento (.zip con PNG y manifiesto SHA-256)</value>
+  </data>
+  <data name="ExportOutputFolder" xml:space="preserve">
+    <value>Carpeta de salida</value>
+  </data>
+  <data name="ExportBaseFileName" xml:space="preserve">
+    <value>Nombre base del archivo</value>
+  </data>
+  <data name="ExportCheckWatermark" xml:space="preserve">
+    <value>Incluir fecha, título de ventana e ID de tester en las capturas</value>
+  </data>
+  <data name="ExportCheckIncludeNotRun" xml:space="preserve">
+    <value>Incluir pasos pendientes en el informe Word/PDF</value>
+  </data>
+  <data name="ExportCheckOpenFolder" xml:space="preserve">
+    <value>Abrir la carpeta de salida al finalizar</value>
+  </data>
+  <data name="BtnGenerateExport" xml:space="preserve">
+    <value>Generar paquete</value>
+  </data>
+  <data name="ExportRunning" xml:space="preserve">
+    <value>Generando libro, informes y paquete SHA-256...</value>
+  </data>
+  <data name="ExportResultFmt" xml:space="preserve">
+    <value>Exportados {0} casos de prueba y {1} capturas.</value>
+  </data>
+  <data name="ExportTrialCappedNote" xml:space="preserve">
+    <value> (Límite de prueba: primeros 10 casos. Active una licencia para exportar sin límites.)</value>
+  </data>
+  <data name="ExportCompleteTitle" xml:space="preserve">
+    <value>Exportación completada</value>
+  </data>
+  <data name="ExportSavedToFmt" xml:space="preserve">
+    <value>Guardado en:</value>
+  </data>
+  <data name="ExportFailedFmt" xml:space="preserve">
+    <value>Error al exportar: {0}</value>
+  </data>
+  <data name="ExportFormatRequiredTitle" xml:space="preserve">
+    <value>Formato requerido</value>
+  </data>
+  <data name="ExportFormatRequiredBody" xml:space="preserve">
+    <value>Seleccione al menos un formato de exportación.</value>
+  </data>
+  <data name="ExportFileNameRequiredTitle" xml:space="preserve">
+    <value>Nombre de archivo requerido</value>
+  </data>
+  <data name="ExportFileNameRequiredBody" xml:space="preserve">
+    <value>Introduzca un nombre de archivo base.</value>
+  </data>
+  <data name="ExportInvalidFileNameTitle" xml:space="preserve">
+    <value>Nombre de archivo inválido</value>
+  </data>
+  <data name="ExportInvalidFileNameBody" xml:space="preserve">
+    <value>El nombre base contiene caracteres no permitidos por Windows.</value>
+  </data>
+  <data name="ExportOutputFolderRequiredTitle" xml:space="preserve">
+    <value>Carpeta requerida</value>
+  </data>
+  <data name="ExportOutputFolderRequiredBody" xml:space="preserve">
+    <value>Especifique una carpeta de salida.</value>
+  </data>
+  <data name="ReportBannerTitle" xml:space="preserve">
+    <value>TestProof Studio — Paquete de evidencias UAT</value>
+  </data>
+  <data name="ReportClientOrg" xml:space="preserve">
+    <value>Cliente / Organización</value>
+  </data>
+  <data name="ReportSourceWorkbook" xml:space="preserve">
+    <value>Libro de origen</value>
+  </data>
+  <data name="ReportManualSession" xml:space="preserve">
+    <value>Sesión manual</value>
+  </data>
+  <data name="ReportGenerated" xml:space="preserve">
+    <value>Generado el</value>
+  </data>
+  <data name="ReportExecutionSummary" xml:space="preserve">
+    <value>Resumen de ejecución</value>
+  </data>
+  <data name="ReportDetailedStepEvidence" xml:space="preserve">
+    <value>Evidencia detallada por paso</value>
+  </data>
+  <data name="ReportTotalSteps" xml:space="preserve">
+    <value>Total pasos</value>
+  </data>
+  <data name="ReportTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="ReportScreenshots" xml:space="preserve">
+    <value>Capturas</value>
+  </data>
+  <data name="ReportSignOffTitle" xml:space="preserve">
+    <value>Aprobación y firma UAT</value>
+  </data>
+  <data name="ReportReviewedBy" xml:space="preserve">
+    <value>Revisado y aprobado por</value>
+  </data>
+  <data name="ReportRoleTitle" xml:space="preserve">
+    <value>Rol / Cargo</value>
+  </data>
+  <data name="ReportSignOffDate" xml:space="preserve">
+    <value>Fecha de aprobación</value>
+  </data>
+  <data name="ReportHashAudit" xml:space="preserve">
+    <value>Verificación hash del paquete</value>
+  </data>
+  <data name="ReportHashAuditNote" xml:space="preserve">
+    <value>Manifiesto SHA-256 incluido en el ZIP de evidencias.</value>
+  </data>
+  <data name="ReportPageFooterFmt" xml:space="preserve">
+    <value>TestProof Studio (Modo NDA sin conexión)   •   Página {0} de {1}</value>
+  </data>
+  <data name="ReportActionPrefix" xml:space="preserve">
+    <value>Acción:</value>
+  </data>
+  <data name="ReportExpectedPrefix" xml:space="preserve">
+    <value>Esperado:</value>
+  </data>
+  <data name="ReportActualPrefix" xml:space="preserve">
+    <value>Real:</value>
+  </data>
+  <data name="ReportNotesPrefix" xml:space="preserve">
+    <value>Notas:</value>
+  </data>
+  <data name="ReportApprovedByLine" xml:space="preserve">
+    <value>Aprobado por: ____________________________________    Fecha: ____________________</value>
+  </data>
+  <data name="ExcelEvidenceAuditTitleFmt" xml:space="preserve">
+    <value>TestProof Studio — Registro de auditoría: {0}</value>
+  </data>
+  <data name="ExcelEvidenceCodeCol" xml:space="preserve">
+    <value>Código evidencia</value>
+  </data>
+  <data name="ExcelExecutedAtCol" xml:space="preserve">
+    <value>Ejecutado el</value>
+  </data>
+  <data name="ExcelCapturedAtCol" xml:space="preserve">
+    <value>Capturado el</value>
+  </data>
+  <data name="ExcelWindowTitleCol" xml:space="preserve">
+    <value>Título de ventana</value>
+  </data>
+  <data name="ExcelNoScreenshot" xml:space="preserve">
+    <value>Sin captura</value>
+  </data>
+  <data name="RendererRedacted" xml:space="preserve">
+    <value>CENSURADO</value>
+  </data>
+  <data name="RendererScreenCapture" xml:space="preserve">
+    <value>Captura de pantalla</value>
+  </data>
+  <data name="RendererTesterPrefix" xml:space="preserve">
+    <value>Tester</value>
+  </data>
+  <data name="RendererWindowPrefix" xml:space="preserve">
+    <value>Ventana</value>
+  </data>
+</root>

@@ -1,27 +1,38 @@
 <Window x:Class="TestProofStudio.App.Views.SettingsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TestProof Studio — Settings"
-        Width="480"
+        xmlns:services="clr-namespace:TestProofStudio.App.Services"
+        Title="{Binding [SettingsTitle], Source={x:Static services:LocalizationManager.Instance}}"
+        Width="520"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="#0B1120">
     <StackPanel Margin="22">
-        <TextBlock Text="Studio &amp; Capture Settings" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
-        <TextBlock Text="All settings and evidence remain 100% local on this workstation." Foreground="#94A3B8" FontSize="12" Margin="0,0,0,18"/>
+        <TextBlock Text="{Binding [SettingsHeader], Source={x:Static services:LocalizationManager.Instance}}" FontSize="18" FontWeight="Bold" Margin="0,0,0,4"/>
+        <TextBlock Text="{Binding [SettingsSub], Source={x:Static services:LocalizationManager.Instance}}" Foreground="#94A3B8" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,18"/>
 
-        <TextBlock Text="Default Tester ID (stamped on captures &amp; exports)" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
+        <TextBlock Text="{Binding [SettingsLanguageLabel], Source={x:Static services:LocalizationManager.Instance}}" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
+        <ComboBox x:Name="LanguageCombo" Height="32" Margin="0,0,0,14">
+            <ComboBoxItem Content="{Binding [LanguageAuto], Source={x:Static services:LocalizationManager.Instance}}" Tag=""/>
+            <ComboBoxItem Content="English (en-US)" Tag="en"/>
+            <ComboBoxItem Content="Deutsch (de-DE)" Tag="de"/>
+            <ComboBoxItem Content="Français (fr-FR)" Tag="fr"/>
+            <ComboBoxItem Content="Español (es-ES)" Tag="es"/>
+            <ComboBoxItem Content="日本語 (ja-JP)" Tag="ja"/>
+        </ComboBox>
+
+        <TextBlock Text="{Binding [SettingsTesterLabel], Source={x:Static services:LocalizationManager.Instance}}" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
         <TextBox x:Name="TesterIdBox" Style="{StaticResource StudioTextBoxStyle}" Margin="0,0,0,14"/>
 
         <Grid Margin="0,0,0,14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="14"/>
-                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="130"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Global Hotkey Modifiers" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
+                <TextBlock Text="{Binding [SettingsModifiersLabel], Source={x:Static services:LocalizationManager.Instance}}" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
                 <ComboBox x:Name="ModifiersCombo" Height="32">
                     <ComboBoxItem Content="Ctrl+Shift"/>
                     <ComboBoxItem Content="Ctrl+Alt"/>
@@ -29,7 +40,7 @@
                 </ComboBox>
             </StackPanel>
             <StackPanel Grid.Column="2">
-                <TextBlock Text="Key" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
+                <TextBlock Text="{Binding [SettingsKeyLabel], Source={x:Static services:LocalizationManager.Instance}}" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
                 <ComboBox x:Name="KeyCombo" Height="32">
                     <ComboBoxItem Content="S"/>
                     <ComboBoxItem Content="C"/>
@@ -41,23 +52,26 @@
             </StackPanel>
         </Grid>
 
-        <TextBlock Text="Default Capture Mode" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
+        <TextBlock Text="{Binding [SettingsCaptureModeLabel], Source={x:Static services:LocalizationManager.Instance}}" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,5"/>
         <ComboBox x:Name="CaptureModeCombo" Height="32" Margin="0,0,0,16">
-            <ComboBoxItem Content="Active Window (Windows Graphics Capture)" Tag="ActiveWindow"/>
-            <ComboBoxItem Content="Screen Region Snip" Tag="Region"/>
-            <ComboBoxItem Content="Full Display" Tag="FullScreen"/>
+            <ComboBoxItem Content="{Binding [CaptureModeActiveWindow], Source={x:Static services:LocalizationManager.Instance}}" Tag="ActiveWindow"/>
+            <ComboBoxItem Content="{Binding [CaptureModeRegion], Source={x:Static services:LocalizationManager.Instance}}" Tag="Region"/>
+            <ComboBoxItem Content="{Binding [CaptureModeFullScreen], Source={x:Static services:LocalizationManager.Instance}}" Tag="FullScreen"/>
         </ComboBox>
 
-        <CheckBox x:Name="WatermarkCheck" Content="Stamp Timestamp, Window Title &amp; Tester ID footer on captures"
-                  Foreground="#E2E8F0" FontSize="12.5" Margin="0,0,0,10"/>
-        <CheckBox x:Name="AutoAdvanceCheck" Content="Automatically advance to next step after marking Pass"
-                  Foreground="#E2E8F0" FontSize="12.5" Margin="0,0,0,10"/>
-        <CheckBox x:Name="MinimizeCheck" Content="Minimize Studio window before capturing"
-                  Foreground="#E2E8F0" FontSize="12.5" Margin="0,0,0,20"/>
+        <CheckBox x:Name="WatermarkCheck" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [SettingsWatermarkCheck], Source={x:Static services:LocalizationManager.Instance}}" Foreground="#E2E8F0" FontSize="12.5" TextWrapping="Wrap"/>
+        </CheckBox>
+        <CheckBox x:Name="AutoAdvanceCheck" Margin="0,0,0,10">
+            <TextBlock Text="{Binding [SettingsAutoAdvanceCheck], Source={x:Static services:LocalizationManager.Instance}}" Foreground="#E2E8F0" FontSize="12.5" TextWrapping="Wrap"/>
+        </CheckBox>
+        <CheckBox x:Name="MinimizeCheck" Margin="0,0,0,20">
+            <TextBlock Text="{Binding [SettingsMinimizeCheck], Source={x:Static services:LocalizationManager.Instance}}" Foreground="#E2E8F0" FontSize="12.5" TextWrapping="Wrap"/>
+        </CheckBox>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Cancel" Click="Cancel_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,10,0" MinWidth="90"/>
-            <Button Content="Save Settings" Click="Save_Click" Style="{StaticResource PrimaryAccentButtonStyle}" MinWidth="120"/>
+            <Button Content="{Binding [BtnCancel], Source={x:Static services:LocalizationManager.Instance}}" Click="Cancel_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,10,0" MinWidth="90"/>
+            <Button Content="{Binding [BtnSaveSettings], Source={x:Static services:LocalizationManager.Instance}}" Click="Save_Click" Style="{StaticResource PrimaryAccentButtonStyle}" MinWidth="120"/>
         </StackPanel>
     </StackPanel>
 </Window>

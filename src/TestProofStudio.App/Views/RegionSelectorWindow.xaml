@@ -1,6 +1,7 @@
 <Window x:Class="TestProofStudio.App.Views.RegionSelectorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:TestProofStudio.App.Services"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="#55020617"
@@ -20,7 +21,7 @@
                 BorderThickness="1"
                 CornerRadius="8"
                 Padding="14,8">
-            <TextBlock Text="Drag to select screenshot region  •  Press ESC to cancel"
+            <TextBlock Text="{Binding [RegionHint], Source={x:Static services:LocalizationManager.Instance}}"
                        Foreground="#F8FAFC" FontSize="13" FontWeight="SemiBold"/>
         </Border>
 

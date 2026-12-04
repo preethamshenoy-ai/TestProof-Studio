@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 
 namespace TestProofStudio.App.ViewModels;
 
@@ -88,7 +90,7 @@ public sealed partial class TestCaseRowViewModel : ObservableObject
     }
 
     public int CaptureCount => Captures.Count;
-    public string CaptureBadge => Captures.Count == 0 ? string.Empty : $"{Captures.Count} img";
+    public string CaptureBadge => Captures.Count == 0 ? string.Empty : Strings.Format("CaptureCountFmt", Captures.Count);
 
     public string StatusLabel => Status.ToDisplayString();
 
@@ -109,12 +111,19 @@ public sealed partial class TestCaseRowViewModel : ObservableObject
     };
 
     public string ExecutedAtDisplay => ExecutedAt.HasValue
-        ? ExecutedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")
-        : "Not executed";
+        ? ExecutedAt.Value.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)
+        : Strings.Get("NotExecuted");
 
     public void NotifyCapturesChanged()
     {
         OnPropertyChanged(nameof(CaptureCount));
         OnPropertyChanged(nameof(CaptureBadge));
+    }
+
+    public void RefreshLocalization()
+    {
+        OnPropertyChanged(nameof(StatusLabel));
+        OnPropertyChanged(nameof(CaptureBadge));
+        OnPropertyChanged(nameof(ExecutedAtDisplay));
     }
 }

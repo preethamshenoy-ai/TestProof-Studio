@@ -2,7 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:TestProofStudio.App.Controls"
-        Title="TestProof Studio — Offline QA &amp; UAT Evidence Workbench"
+        xmlns:services="clr-namespace:TestProofStudio.App.Services"
+        Title="{Binding [AppTitle], Source={x:Static services:LocalizationManager.Instance}}"
         Width="1420"
         Height="860"
         MinWidth="1120"
@@ -32,9 +33,9 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="TestProof Studio" FontSize="15.5" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding [AppBrand], Source={x:Static services:LocalizationManager.Instance}}" FontSize="15.5" FontWeight="Bold"/>
                             <Border Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="OFFLINE NDA" FontSize="9.5" FontWeight="Bold" Foreground="#34D399"/>
+                                <TextBlock Text="{Binding [OfflineNdaBadge], Source={x:Static services:LocalizationManager.Instance}}" FontSize="9.5" FontWeight="Bold" Foreground="#34D399"/>
                             </Border>
                         </StackPanel>
                         <TextBlock Text="{Binding SessionTitle}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" MaxWidth="320" TextTrimming="CharacterEllipsis"/>
@@ -52,8 +53,8 @@
                               ItemsSource="{Binding RecentSessions}"
                               TextSearch.TextPath="Name"
                               SelectionChanged="RecentSessionsCombo_SelectionChanged"
-                              ToolTip="Switch between saved SQLite sessions"
-                              AutomationProperties.Name="Recent sessions"
+                              ToolTip="{Binding [RecentSessionsTooltip], Source={x:Static services:LocalizationManager.Instance}}"
+                              AutomationProperties.Name="{Binding [RecentSessionsTooltip], Source={x:Static services:LocalizationManager.Instance}}"
                               Margin="0,0,12,0">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
@@ -68,19 +69,19 @@
 
                 <!-- Right Global Actions -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Click="ImportExcel_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Import an Excel workbook" AutomationProperties.Name="Import Excel">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="Import"/></StackPanel>
+                    <Button Click="ImportExcel_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="{Binding [BtnImportExcel], Source={x:Static services:LocalizationManager.Instance}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="{Binding [BtnImportExcel], Source={x:Static services:LocalizationManager.Instance}}"/></StackPanel>
                     </Button>
-                    <Button Click="LoadSample_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Load the sample SAP UAT workbook" AutomationProperties.Name="Load sample SAP UAT">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE945;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="Sample"/></StackPanel>
+                    <Button Click="LoadSample_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="{Binding [BtnSampleSap], Source={x:Static services:LocalizationManager.Instance}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE945;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="{Binding [BtnSampleSap], Source={x:Static services:LocalizationManager.Instance}}"/></StackPanel>
                     </Button>
-                    <Button Click="ToggleFloatingHud_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Show or hide the floating execution HUD" AutomationProperties.Name="Floating HUD">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74C;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="HUD"/></StackPanel>
+                    <Button Click="ToggleFloatingHud_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="{Binding [BtnFloatingHud], Source={x:Static services:LocalizationManager.Instance}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74C;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="{Binding [BtnFloatingHud], Source={x:Static services:LocalizationManager.Instance}}"/></StackPanel>
                     </Button>
-                    <Button Click="ExportPack_Click" Style="{StaticResource PrimaryAccentButtonStyle}" Margin="0,0,8,0" ToolTip="Export the evidence pack" AutomationProperties.Name="Export evidence pack">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE898;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="Export"/></StackPanel>
+                    <Button Click="ExportPack_Click" Style="{StaticResource PrimaryAccentButtonStyle}" Margin="0,0,8,0" ToolTip="{Binding [BtnExportPack], Source={x:Static services:LocalizationManager.Instance}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE898;" Style="{StaticResource GlyphTextStyle}"/><TextBlock Text="{Binding [BtnExportPack], Source={x:Static services:LocalizationManager.Instance}}"/></StackPanel>
                     </Button>
-                    <Button Click="Settings_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="Open capture and studio settings" AutomationProperties.Name="Settings">
+                    <Button Click="Settings_Click" Style="{StaticResource StudioButtonStyle}" Margin="0,0,8,0" ToolTip="{Binding [BtnSettings], Source={x:Static services:LocalizationManager.Instance}}">
                         <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="15"/>
                     </Button>
                     <Button Click="License_Click" Background="{Binding LicenseBadgeBg}" BorderBrush="{Binding LicenseBadgeFg}"
@@ -115,7 +116,7 @@
                     <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
-                                <TextBlock Text="Execution Progress" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding [ExecutionProgress], Source={x:Static services:LocalizationManager.Instance}}" FontSize="12" FontWeight="SemiBold"/>
                                 <TextBlock HorizontalAlignment="Right" FontSize="12" FontWeight="Bold" Foreground="#38BDF8">
                                     <Run Text="{Binding CompletedCount, Mode=OneWay}"/>
                                     <Run Text="/"/>
@@ -135,19 +136,19 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding PassCount}" FontSize="14" FontWeight="Bold" Foreground="#34D399" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Pass" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding [StatusPass], Source={x:Static services:LocalizationManager.Instance}}" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding FailCount}" FontSize="14" FontWeight="Bold" Foreground="#F87171" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Fail" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding [StatusFail], Source={x:Static services:LocalizationManager.Instance}}" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding BlockedCount}" FontSize="14" FontWeight="Bold" Foreground="#FBBF24" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Blocked" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding [StatusBlocked], Source={x:Static services:LocalizationManager.Instance}}" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding NotRunCount}" FontSize="14" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Not Run" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding [StatusNotRun], Source={x:Static services:LocalizationManager.Instance}}" FontSize="10.5" Foreground="#94A3B8" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Grid>
                         </StackPanel>
@@ -157,18 +158,18 @@
                     <TextBox Grid.Row="1"
                              Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
                              Style="{StaticResource StudioTextBoxStyle}"
-                             Tag="Search test cases..."
-                             ToolTip="Filter by Test Case ID, Title, Step or Expected Result"
+                             Tag="{Binding [SearchPlaceholder], Source={x:Static services:LocalizationManager.Instance}}"
+                             ToolTip="{Binding [SearchTooltip], Source={x:Static services:LocalizationManager.Instance}}"
                              Margin="0,0,0,8"/>
 
-                    <!-- Status Filter Chips -->
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
-                        <RadioButton Content="All" IsChecked="True" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
-                        <RadioButton Content="Not Run" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
-                        <RadioButton Content="Pass" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
-                        <RadioButton Content="Fail" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,0" Padding="7,4"/>
-                        <RadioButton Content="Blocked" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Padding="7,4"/>
-                    </StackPanel>
+                    <!-- Status Filter Chips (Tag holds invariant filter key) -->
+                    <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                        <RadioButton Tag="All" Content="{Binding [StatusAll], Source={x:Static services:LocalizationManager.Instance}}" IsChecked="True" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,3" Padding="7,4"/>
+                        <RadioButton Tag="NotRun" Content="{Binding [StatusNotRun], Source={x:Static services:LocalizationManager.Instance}}" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,3" Padding="7,4"/>
+                        <RadioButton Tag="Pass" Content="{Binding [StatusPass], Source={x:Static services:LocalizationManager.Instance}}" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,3" Padding="7,4"/>
+                        <RadioButton Tag="Fail" Content="{Binding [StatusFail], Source={x:Static services:LocalizationManager.Instance}}" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,3,3" Padding="7,4"/>
+                        <RadioButton Tag="Blocked" Content="{Binding [StatusBlocked], Source={x:Static services:LocalizationManager.Instance}}" Checked="FilterChip_Checked" GroupName="StatusFilters" Style="{StaticResource ToolToggleStyle}" Margin="0,0,0,3" Padding="7,4"/>
+                    </WrapPanel>
 
                     <!-- Test Cases List -->
                     <ListBox Grid.Row="3"
@@ -223,7 +224,9 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="#38BDF8">
                                             <Run Text="{Binding TestCaseId, Mode=OneWay}"/>
-                                            <Run Text=" • Step "/>
+                                            <Run Text=" • "/>
+                                            <Run Text="{Binding [ColStepNo], Source={x:Static services:LocalizationManager.Instance}, Mode=OneWay}"/>
+                                            <Run Text=" "/>
                                             <Run Text="{Binding StepNumber, Mode=OneWay}"/>
                                         </TextBlock>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -260,36 +263,36 @@
                 <!-- Annotation Toolbar -->
                 <Border Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="10,7">
                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <RadioButton x:Name="ToolSelect" Content="Select" Tag="Select" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Select annotation"/>
-                        <RadioButton x:Name="ToolArrow" Content="Arrow" Tag="Arrow" IsChecked="True" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Draw arrow"/>
-                        <RadioButton x:Name="ToolRect" Content="Box" Tag="Rectangle" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Draw rectangle"/>
-                        <RadioButton x:Name="ToolEllipse" Content="Oval" Tag="Ellipse" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Draw ellipse"/>
-                        <RadioButton x:Name="ToolBadge" Content="Step" Tag="StepBadge" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Add numbered step badge"/>
-                        <RadioButton x:Name="ToolHighlight" Content="Highlight" Tag="Highlight" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Highlight area"/>
-                        <RadioButton x:Name="ToolText" Content="Text" Tag="Text" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Add text callout"/>
-                        <RadioButton x:Name="ToolFreehand" Content="Pen" Tag="Freehand" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Freehand pen"/>
-                        <RadioButton x:Name="ToolBlur" Content="Blur" Tag="Blur" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Pixelate sensitive area"/>
-                        <RadioButton x:Name="ToolRedact" Content="Redact" Tag="Redact" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}" ToolTip="Redact sensitive area"/>
+                        <RadioButton x:Name="ToolSelect" Content="{Binding [ToolSelect], Source={x:Static services:LocalizationManager.Instance}}" Tag="Select" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolArrow" Content="{Binding [ToolArrow], Source={x:Static services:LocalizationManager.Instance}}" Tag="Arrow" IsChecked="True" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolRect" Content="{Binding [ToolBox], Source={x:Static services:LocalizationManager.Instance}}" Tag="Rectangle" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolEllipse" Content="{Binding [ToolOval], Source={x:Static services:LocalizationManager.Instance}}" Tag="Ellipse" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolBadge" Content="{Binding [ToolStep], Source={x:Static services:LocalizationManager.Instance}}" Tag="StepBadge" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolHighlight" Content="{Binding [ToolHighlight], Source={x:Static services:LocalizationManager.Instance}}" Tag="Highlight" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolText" Content="{Binding [ToolText], Source={x:Static services:LocalizationManager.Instance}}" Tag="Text" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolFreehand" Content="{Binding [ToolPen], Source={x:Static services:LocalizationManager.Instance}}" Tag="Freehand" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolBlur" Content="{Binding [ToolBlur], Source={x:Static services:LocalizationManager.Instance}}" Tag="Blur" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
+                        <RadioButton x:Name="ToolRedact" Content="{Binding [ToolRedact], Source={x:Static services:LocalizationManager.Instance}}" Tag="Redact" Checked="Tool_Checked" GroupName="AnnotTools" Style="{StaticResource ToolToggleStyle}"/>
 
                         <Border Width="1" Height="20" Background="#334155" Margin="8,0"/>
 
                         <!-- Color Swatches -->
-                        <Button Width="20" Height="20" Tag="#EF4444" Click="ColorSwatch_Click" Background="#EF4444" BorderBrush="White" BorderThickness="1.5" Margin="2,0" ToolTip="Red"/>
-                        <Button Width="20" Height="20" Tag="#38BDF8" Click="ColorSwatch_Click" Background="#38BDF8" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Sky Blue"/>
-                        <Button Width="20" Height="20" Tag="#F59E0B" Click="ColorSwatch_Click" Background="#F59E0B" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Amber"/>
-                        <Button Width="20" Height="20" Tag="#10B981" Click="ColorSwatch_Click" Background="#10B981" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Emerald"/>
-                        <Button Width="20" Height="20" Tag="#A855F7" Click="ColorSwatch_Click" Background="#A855F7" BorderBrush="#334155" BorderThickness="1" Margin="2,0" ToolTip="Purple"/>
+                        <Button Width="20" Height="20" Tag="#EF4444" Click="ColorSwatch_Click" Background="#EF4444" BorderBrush="White" BorderThickness="1.5" Margin="2,0"/>
+                        <Button Width="20" Height="20" Tag="#38BDF8" Click="ColorSwatch_Click" Background="#38BDF8" BorderBrush="#334155" BorderThickness="1" Margin="2,0"/>
+                        <Button Width="20" Height="20" Tag="#F59E0B" Click="ColorSwatch_Click" Background="#F59E0B" BorderBrush="#334155" BorderThickness="1" Margin="2,0"/>
+                        <Button Width="20" Height="20" Tag="#10B981" Click="ColorSwatch_Click" Background="#10B981" BorderBrush="#334155" BorderThickness="1" Margin="2,0"/>
+                        <Button Width="20" Height="20" Tag="#A855F7" Click="ColorSwatch_Click" Background="#A855F7" BorderBrush="#334155" BorderThickness="1" Margin="2,0"/>
 
                         <Border Width="1" Height="20" Background="#334155" Margin="8,0"/>
 
-                        <Button Content="↶ Undo" Click="Undo_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
-                        <Button Content="↷ Redo" Click="Redo_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
-                        <Button Content="🗑 Del" Click="DeleteSelectedAnnotation_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
-                        <Button Content="Clear" Click="ClearAnnotations_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="{Binding [BtnUndo], Source={x:Static services:LocalizationManager.Instance}}" Click="Undo_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="{Binding [BtnRedo], Source={x:Static services:LocalizationManager.Instance}}" Click="Redo_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="{Binding [BtnDelete], Source={x:Static services:LocalizationManager.Instance}}" Click="DeleteSelectedAnnotation_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="{Binding [BtnClear], Source={x:Static services:LocalizationManager.Instance}}" Click="ClearAnnotations_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
 
                         <Border Width="1" Height="20" Background="#334155" Margin="8,0"/>
 
-                        <Button Content="Fit" Click="ZoomFit_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
+                        <Button Content="{Binding [BtnFit], Source={x:Static services:LocalizationManager.Instance}}" Click="ZoomFit_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
                         <Button Content="100%" Click="Zoom100_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
                         <Button Content="−" Click="ZoomOut_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
                         <Button Content="+" Click="ZoomIn_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11.5" Margin="2,0"/>
@@ -360,10 +363,10 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <TextBlock x:Name="CaptureMetadataLine"
-                                       Text="No screenshot selected"
+                                       Text="{Binding [NoScreenshotSelected], Source={x:Static services:LocalizationManager.Instance}}"
                                        FontSize="11" Foreground="#94A3B8" Margin="2,4,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Button Grid.Column="1" Content="Delete Shot" Click="DeleteCapture_Click" Style="{StaticResource StudioButtonStyle}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <Button Grid.Column="1" Content="{Binding [BtnDeleteShot], Source={x:Static services:LocalizationManager.Instance}}" Click="DeleteCapture_Click" Style="{StaticResource StudioButtonStyle}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                     </Grid>
                 </Border>
             </Grid>
@@ -383,13 +386,9 @@
                     <!-- Capture Controls -->
                     <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="CAPTURE SCREENSHOT" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
+                            <TextBlock Text="{Binding [SectionCaptureScreenshot], Source={x:Static services:LocalizationManager.Instance}}" FontSize="10.5" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,8"/>
                             <Button Click="CaptureActiveWindow_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource PrimaryAccentButtonStyle}" Margin="0,0,0,8" Padding="12,9">
-                                <TextBlock FontWeight="Bold">
-                                    <Run Text="📸 Capture Active Window ("/>
-                                    <Run Text="{Binding HotkeyLabel, Mode=OneWay}"/>
-                                    <Run Text=")"/>
-                                </TextBlock>
+                                <TextBlock Text="{Binding CaptureActiveWindowButtonText, Mode=OneWay}" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center"/>
                             </Button>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -397,8 +396,8 @@
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Button Content="✂ Region Snip" Click="CaptureRegion_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource StudioButtonStyle}"/>
-                                <Button Grid.Column="2" Content="🖥 Full Display" Click="CaptureFullScreen_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Content="{Binding [BtnRegionSnip], Source={x:Static services:LocalizationManager.Instance}}" Click="CaptureRegion_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Grid.Column="2" Content="{Binding [BtnFullDisplay], Source={x:Static services:LocalizationManager.Instance}}" Click="CaptureFullScreen_Click" IsEnabled="{Binding IsIdle}" Style="{StaticResource StudioButtonStyle}"/>
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -406,7 +405,7 @@
                     <!-- Verdict Controls -->
                     <Border Grid.Row="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
                         <StackPanel>
-                            <TextBlock Text="STEP VERDICT" FontSize="10.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,8"/>
+                            <TextBlock Text="{Binding [SectionStepVerdict], Source={x:Static services:LocalizationManager.Instance}}" FontSize="10.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,8"/>
                             <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -415,44 +414,44 @@
                                     <ColumnDefinition Width="6"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Button Content="✓ Pass" Click="MarkPass_Click" Background="#065F46" BorderBrush="#10B981" Style="{StaticResource StudioButtonStyle}"/>
-                                <Button Grid.Column="2" Content="✕ Fail" Click="MarkFail_Click" Background="#7F1D1D" BorderBrush="#EF4444" Style="{StaticResource StudioButtonStyle}"/>
-                                <Button Grid.Column="4" Content="⏸ Blocked" Click="MarkBlocked_Click" Background="#78350F" BorderBrush="#F59E0B" Style="{StaticResource StudioButtonStyle}"/>
+                                <Button Content="{Binding [BtnPass], Source={x:Static services:LocalizationManager.Instance}}" Click="MarkPass_Click" Background="#065F46" BorderBrush="#10B981" Style="{StaticResource StudioButtonStyle}" Padding="6,7"/>
+                                <Button Grid.Column="2" Content="{Binding [BtnFail], Source={x:Static services:LocalizationManager.Instance}}" Click="MarkFail_Click" Background="#7F1D1D" BorderBrush="#EF4444" Style="{StaticResource StudioButtonStyle}" Padding="6,7"/>
+                                <Button Grid.Column="4" Content="{Binding [BtnBlocked], Source={x:Static services:LocalizationManager.Instance}}" Click="MarkBlocked_Click" Background="#78350F" BorderBrush="#F59E0B" Style="{StaticResource StudioButtonStyle}" Padding="6,7"/>
                             </Grid>
-                            <Button Content="↺ Reset to Not Run" Click="MarkNotRun_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11"/>
+                            <Button Content="{Binding [BtnResetNotRun], Source={x:Static services:LocalizationManager.Instance}}" Click="MarkNotRun_Click" Style="{StaticResource StudioButtonStyle}" Padding="8,4" FontSize="11"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Step Specification & Notes -->
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <TextBlock Text="Scenario" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                            <TextBlock Text="{Binding [LabelScenario], Source={x:Static services:LocalizationManager.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8"/>
                             <TextBlock Text="{Binding SelectedTestCase.Title, FallbackValue='—'}" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,0,10"/>
 
-                            <TextBlock Text="Step Action" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding [LabelStepAction], Source={x:Static services:LocalizationManager.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                             <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
-                                <TextBlock Text="{Binding SelectedTestCase.StepDescription, FallbackValue='Select or import a test step to begin.'}" TextWrapping="Wrap" FontSize="12.5"/>
+                                <TextBlock Text="{Binding SelectedTestCase.StepDescription, FallbackValue='—'}" TextWrapping="Wrap" FontSize="12.5"/>
                             </Border>
 
-                            <TextBlock Text="Expected Result" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding [LabelExpectedResult], Source={x:Static services:LocalizationManager.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                             <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
                                 <TextBlock Text="{Binding SelectedTestCase.ExpectedResult, FallbackValue='—'}" TextWrapping="Wrap" FontSize="12.5" Foreground="#CBD5E1"/>
                             </Border>
 
-                            <TextBlock Text="Actual Result" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding [LabelActualResult], Source={x:Static services:LocalizationManager.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding SelectedTestCase.ActualResult, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      LostFocus="StepField_LostFocus"
                                      AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64"
                                      Style="{StaticResource StudioTextBoxStyle}" Margin="0,0,0,10"/>
 
-                            <TextBlock Text="Tester Notes / Defect Ref" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
+                            <TextBlock Text="{Binding [LabelTesterNotes], Source={x:Static services:LocalizationManager.Instance}}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding SelectedTestCase.Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      LostFocus="StepField_LostFocus"
                                      AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56"
                                      Style="{StaticResource StudioTextBoxStyle}" Margin="0,0,0,10"/>
 
                             <TextBlock FontSize="11" Foreground="#64748B">
-                                <Run Text="Last Executed: "/>
+                                <Run Text="{Binding [LabelLastExecuted], Source={x:Static services:LocalizationManager.Instance}, Mode=OneWay}"/>
                                 <Run Text="{Binding SelectedTestCase.ExecutedAtDisplay, Mode=OneWay, FallbackValue='—'}"/>
                             </TextBlock>
                         </StackPanel>
@@ -465,8 +464,8 @@
                             <ColumnDefinition Width="8"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Button Content="◀ Previous Step" Click="PrevStep_Click" Style="{StaticResource StudioButtonStyle}"/>
-                        <Button Grid.Column="2" Content="Next Step ▶" Click="NextStep_Click" Style="{StaticResource StudioButtonStyle}"/>
+                        <Button Content="{Binding [BtnPrevStep], Source={x:Static services:LocalizationManager.Instance}}" Click="PrevStep_Click" Style="{StaticResource StudioButtonStyle}"/>
+                        <Button Grid.Column="2" Content="{Binding [BtnNextStep], Source={x:Static services:LocalizationManager.Instance}}" Click="NextStep_Click" Style="{StaticResource StudioButtonStyle}"/>
                     </Grid>
                 </Grid>
             </Border>
@@ -480,11 +479,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="{Binding StatusBarMessage}" FontSize="11.5" Foreground="#CBD5E1" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" FontSize="11" Foreground="#64748B" VerticalAlignment="Center">
-                    <Run Text="SQLite Auto-Save Enabled  •  Global Capture: "/>
-                    <Run Text="{Binding HotkeyLabel, Mode=OneWay}" Foreground="#38BDF8" FontWeight="SemiBold"/>
-                    <Run Text="  •  Verdicts: Ctrl+Shift+1/2/3"/>
-                </TextBlock>
+                <TextBlock Grid.Column="1" Text="{Binding StatusBarFooterText, Mode=OneWay}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center"/>
             </Grid>
         </Border>
     </Grid>

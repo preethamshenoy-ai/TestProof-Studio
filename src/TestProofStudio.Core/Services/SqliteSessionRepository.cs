@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using TestProofStudio.Core.Models;
@@ -268,7 +269,7 @@ public sealed class SqliteSessionRepository
                     Status = (TestStatus)reader.GetInt32(11),
                     Notes = reader.GetString(12),
                     TesterId = reader.GetString(13),
-                    ExecutedAt = reader.IsDBNull(14) ? null : DateTimeOffset.Parse(reader.GetString(14))
+                    ExecutedAt = reader.IsDBNull(14) ? null : DateTimeOffset.Parse(reader.GetString(14), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
                 };
                 testCases.Add(item);
                 byId[item.Id] = item;
@@ -298,7 +299,7 @@ public sealed class SqliteSessionRepository
                     EvidenceCode = reader.GetString(3),
                     RawImagePath = reader.GetString(4),
                     AnnotatedImagePath = reader.GetString(5),
-                    CapturedAt = DateTimeOffset.Parse(reader.GetString(6)),
+                    CapturedAt = DateTimeOffset.Parse(reader.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
                     WindowTitle = reader.GetString(7),
                     ProcessName = reader.GetString(8),
                     TesterId = reader.GetString(9),
@@ -358,7 +359,7 @@ public sealed class SqliteSessionRepository
             """;
         cmd.Parameters.AddWithValue("$k", key);
         cmd.Parameters.AddWithValue("$v", JsonSerializer.Serialize(value, JsonOptions));
-        cmd.Parameters.AddWithValue("$u", DateTimeOffset.UtcNow.ToString("O"));
+        cmd.Parameters.AddWithValue("$u", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -373,8 +374,8 @@ public sealed class SqliteSessionRepository
         WorkingWorkbookPath = reader.GetString(6),
         ColumnMappingJson = reader.GetString(7),
         LastActiveTestCaseId = reader.IsDBNull(8) ? null : reader.GetString(8),
-        CreatedAt = DateTimeOffset.Parse(reader.GetString(9)),
-        UpdatedAt = DateTimeOffset.Parse(reader.GetString(10)),
+        CreatedAt = DateTimeOffset.Parse(reader.GetString(9), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        UpdatedAt = DateTimeOffset.Parse(reader.GetString(10), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
         IsArchived = reader.GetInt32(11) != 0
     };
 
@@ -407,8 +408,8 @@ public sealed class SqliteSessionRepository
         cmd.Parameters.AddWithValue("$work", s.WorkingWorkbookPath);
         cmd.Parameters.AddWithValue("$map", s.ColumnMappingJson);
         cmd.Parameters.AddWithValue("$lastTc", (object?)s.LastActiveTestCaseId ?? DBNull.Value);
-        cmd.Parameters.AddWithValue("$created", s.CreatedAt.ToString("O"));
-        cmd.Parameters.AddWithValue("$updated", s.UpdatedAt.ToString("O"));
+        cmd.Parameters.AddWithValue("$created", s.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+        cmd.Parameters.AddWithValue("$updated", s.UpdatedAt.ToString("O", CultureInfo.InvariantCulture));
         cmd.Parameters.AddWithValue("$arch", s.IsArchived ? 1 : 0);
         await cmd.ExecuteNonQueryAsync(ct);
     }
@@ -450,7 +451,7 @@ public sealed class SqliteSessionRepository
         cmd.Parameters.AddWithValue("$status", (int)tc.Status);
         cmd.Parameters.AddWithValue("$notes", tc.Notes);
         cmd.Parameters.AddWithValue("$tester", tc.TesterId);
-        cmd.Parameters.AddWithValue("$exec", (object?)tc.ExecutedAt?.ToString("O") ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$exec", (object?)tc.ExecutedAt?.ToString("O", CultureInfo.InvariantCulture) ?? DBNull.Value);
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -482,7 +483,7 @@ public sealed class SqliteSessionRepository
         cmd.Parameters.AddWithValue("$code", cap.EvidenceCode);
         cmd.Parameters.AddWithValue("$raw", cap.RawImagePath);
         cmd.Parameters.AddWithValue("$ann", cap.AnnotatedImagePath);
-        cmd.Parameters.AddWithValue("$at", cap.CapturedAt.ToString("O"));
+        cmd.Parameters.AddWithValue("$at", cap.CapturedAt.ToString("O", CultureInfo.InvariantCulture));
         cmd.Parameters.AddWithValue("$win", cap.WindowTitle);
         cmd.Parameters.AddWithValue("$proc", cap.ProcessName);
         cmd.Parameters.AddWithValue("$tester", cap.TesterId);
@@ -503,7 +504,7 @@ public sealed class SqliteSessionRepository
                 LastActiveTestCaseId = COALESCE($tc, LastActiveTestCaseId)
             WHERE Id = $sid;
             """;
-        cmd.Parameters.AddWithValue("$u", DateTimeOffset.UtcNow.ToString("O"));
+        cmd.Parameters.AddWithValue("$u", DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture));
         cmd.Parameters.AddWithValue("$tc", (object?)activeTestCaseId ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$sid", sessionId);
         await cmd.ExecuteNonQueryAsync(ct);

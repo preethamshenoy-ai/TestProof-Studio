@@ -16,6 +16,9 @@ public partial class App : Application
 
         var paths = new AppPaths();
         var repository = new SqliteSessionRepository(paths);
+        var settings = await repository.LoadSettingsAsync();
+        LocalizationManager.Instance.ApplyLanguage(settings.LanguageCode);
+
         var captureService = new ScreenCaptureService(paths);
         _hotkeyManager = new GlobalHotkeyManager();
 

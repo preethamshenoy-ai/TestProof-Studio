@@ -1,3 +1,4 @@
+using System.Globalization;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -5,6 +6,7 @@ using A = DocumentFormat.OpenXml.Drawing;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
 using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 using TestProofStudio.Core.Models;
+using TestProofStudio.Core.Resources;
 
 namespace TestProofStudio.Core.Services;
 
@@ -32,6 +34,8 @@ public sealed class WordReportService
             ? testCases
             : testCases.Where(t => t.Status != TestStatus.NotRun || t.Captures.Count > 0).ToList();
 
+        var uiCulture = CultureInfo.CurrentUICulture;
+
         using var doc = WordprocessingDocument.Create(destinationPath, WordprocessingDocumentType.Document);
         var mainPart = doc.AddMainDocumentPart();
         mainPart.Document = new Document(new Body());
@@ -47,17 +51,17 @@ public sealed class WordReportService
         }));
 
         // Title & Subtitle
-        body.Append(CreateHeadingParagraph("TestProof Studio — UAT Evidence Pack", "28", "0F172A", bold: true, spaceAfter: 60));
+        body.Append(CreateHeadingParagraph(Strings.Get("ReportBannerTitle"), "28", "0F172A", bold: true, spaceAfter: 60));
         body.Append(CreateHeadingParagraph(session.Name, "18", "1E293B", bold: true, spaceAfter: 160));
 
         // Session Metadata Table
         body.Append(CreateKeyValueTable(
         [
-            ("Client / Organization", string.IsNullOrWhiteSpace(session.ClientName) ? "N/A" : session.ClientName),
-            ("Environment", session.EnvironmentName),
-            ("Tester ID", session.TesterId),
-            ("Source Workbook", string.IsNullOrWhiteSpace(session.SourceWorkbookPath) ? "Manual Session" : Path.GetFileName(session.SourceWorkbookPath)),
-            ("Generated", DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"))
+            (Strings.Get("ReportClientOrg"), string.IsNullOrWhiteSpace(session.ClientName) ? "N/A" : session.ClientName),
+            (Strings.Get("ImportEnvironment"), session.EnvironmentName),
+            (Strings.Get("ImportTesterId"), session.TesterId),
+            (Strings.Get("ReportSourceWorkbook"), string.IsNullOrWhiteSpace(session.SourceWorkbookPath) ? Strings.Get("ReportManualSession") : Path.GetFileName(session.SourceWorkbookPath)),
+            (Strings.Get("ReportGenerated"), DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture))
         ]));
 
         body.Append(CreateSpacer(160));
@@ -69,17 +73,17 @@ public sealed class WordReportService
         var notRunCount = testCases.Count(t => t.Status == TestStatus.NotRun);
         var captureCount = testCases.Sum(t => t.Captures.Count);
 
-        body.Append(CreateHeadingParagraph("Execution Summary", "14", "0F172A", bold: true, spaceAfter: 80));
-        body.Append(CreateSummaryKpiTable(testCases.Count, passCount, failCount, blockedCount, notRunCount, captureCount));
+        body.Append(CreateHeadingParagraph(Strings.Get("ReportExecutionSummary"), "14", "0F172A", bold: true, spaceAfter: 80));
+        body.Append(CreateSummaryKpiTable(testCases.Count, passCount, failCount, blockedCount, notRunCount, captureCount, uiCulture));
         body.Append(CreateSpacer(200));
 
         // Step-by-step Evidence
-        body.Append(CreateHeadingParagraph("Detailed Step Evidence", "14", "0F172A", bold: true, spaceAfter: 100));
+        body.Append(CreateHeadingParagraph(Strings.Get("ReportDetailedStepEvidence"), "14", "0F172A", bold: true, spaceAfter: 100));
 
         uint imageCounter = 1;
         foreach (var tc in items)
         {
-            var statusLabel = tc.Status.ToDisplayString();
+            var statusLabel = tc.Status.ToDisplayString(uiCulture);
             var statusColor = tc.Status switch
             {
                 TestStatus.Pass => "166534",
@@ -88,22 +92,22 @@ public sealed class WordReportService
                 _ => "475569"
             };
 
-            body.Append(CreateStepHeaderParagraph($"{tc.TestCaseId} • Step {tc.StepNumber} — {tc.Title}", statusLabel, statusColor));
+            body.Append(CreateStepHeaderParagraph($"{tc.TestCaseId} • {Strings.Get("ColStepNo")} {tc.StepNumber} — {tc.Title}", statusLabel, statusColor, uiCulture));
             body.Append(CreateKeyValueTable(
             [
-                ("Step Action", string.IsNullOrWhiteSpace(tc.StepDescription) ? "—" : tc.StepDescription),
-                ("Expected Result", string.IsNullOrWhiteSpace(tc.ExpectedResult) ? "—" : tc.ExpectedResult),
-                ("Actual Result", string.IsNullOrWhiteSpace(tc.ActualResult) ? "—" : tc.ActualResult),
-                ("Tester Notes", string.IsNullOrWhiteSpace(tc.Notes) ? "—" : tc.Notes),
-                ("Executed At / By", tc.ExecutedAt.HasValue
-                    ? $"{tc.ExecutedAt.Value.ToLocalTime():yyyy-MM-dd HH:mm:ss} ({(string.IsNullOrWhiteSpace(tc.TesterId) ? session.TesterId : tc.TesterId)})"
-                    : "Not executed")
+                (Strings.Get("LabelStepAction"), string.IsNullOrWhiteSpace(tc.StepDescription) ? "—" : tc.StepDescription),
+                (Strings.Get("LabelExpectedResult"), string.IsNullOrWhiteSpace(tc.ExpectedResult) ? "—" : tc.ExpectedResult),
+                (Strings.Get("LabelActualResult"), string.IsNullOrWhiteSpace(tc.ActualResult) ? "—" : tc.ActualResult),
+                (Strings.Get("ColNotes"), string.IsNullOrWhiteSpace(tc.Notes) ? "—" : tc.Notes),
+                (Strings.Get("ExcelExecutedAtCol"), tc.ExecutedAt.HasValue
+                    ? $"{tc.ExecutedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)} ({(string.IsNullOrWhiteSpace(tc.TesterId) ? session.TesterId : tc.TesterId)})"
+                    : Strings.Get("NotExecuted"))
             ]));
 
             foreach (var cap in tc.Captures.OrderBy(c => c.SequenceOrder))
             {
                 body.Append(CreateParagraph(
-                    $"Evidence {cap.EvidenceCode}  |  {cap.CapturedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}  |  Window: {cap.WindowTitle}  |  Tester: {cap.TesterId}",
+                    $"{cap.EvidenceCode}  |  {cap.CapturedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)}  |  {Strings.Get("RendererWindowPrefix")}: {cap.WindowTitle}  |  {Strings.Get("RendererTesterPrefix")}: {cap.TesterId}",
                     "9", "475569", italic: true, spaceBefore: 100, spaceAfter: 40));
 
                 if (renderedScreenshotPaths.TryGetValue(cap.Id, out var imgPath) && File.Exists(imgPath))
@@ -116,18 +120,26 @@ public sealed class WordReportService
         }
 
         // Formal Sign-Off Block
-        body.Append(CreateHeadingParagraph("UAT Sign-Off", "14", "0F172A", bold: true, spaceAfter: 80));
+        body.Append(CreateHeadingParagraph(Strings.Get("ReportSignOffTitle"), "14", "0F172A", bold: true, spaceAfter: 80));
         body.Append(CreateKeyValueTable(
         [
-            ("Reviewed & Approved By", "__________________________________________"),
-            ("Role / Title", "__________________________________________"),
-            ("Sign-Off Date", "__________________________________________"),
-            ("Audit Package Hash Verification", "SHA-256 manifest included in companion Evidence ZIP.")
+            (Strings.Get("ReportReviewedBy"), "__________________________________________"),
+            (Strings.Get("ReportRoleTitle"), "__________________________________________"),
+            (Strings.Get("ReportSignOffDate"), "__________________________________________"),
+            (Strings.Get("ReportHashAudit"), Strings.Get("ReportHashAuditNote"))
         ]));
 
         mainPart.Document.Save();
         return destinationPath;
     }
+
+    private static RunFonts CreateRunFonts() => new()
+    {
+        Ascii = "Segoe UI",
+        HighAnsi = "Segoe UI",
+        ComplexScript = "Segoe UI",
+        EastAsia = "Yu Gothic UI"
+    };
 
     private static Paragraph CreateHeadingParagraph(string text, string halfPoints, string hexColor, bool bold, int spaceAfter)
         => CreateParagraph(text, halfPoints, hexColor, bold: bold, spaceAfter: spaceAfter);
@@ -142,18 +154,22 @@ public sealed class WordReportService
         int spaceAfter = 60)
     {
         var runProps = new RunProperties(
-            new RunFonts { Ascii = "Segoe UI", HighAnsi = "Segoe UI" },
+            CreateRunFonts(),
             new FontSize { Val = fontSizeHalfPoints },
             new Color { Val = hexColor });
         if (bold) runProps.Append(new Bold());
         if (italic) runProps.Append(new Italic());
 
         return new Paragraph(
-            new ParagraphProperties(new SpacingBetweenLines { Before = spaceBefore.ToString(), After = spaceAfter.ToString() }),
+            new ParagraphProperties(new SpacingBetweenLines
+            {
+                Before = spaceBefore.ToString(CultureInfo.InvariantCulture),
+                After = spaceAfter.ToString(CultureInfo.InvariantCulture)
+            }),
             new Run(runProps, new Text(text) { Space = SpaceProcessingModeValues.Preserve }));
     }
 
-    private static Paragraph CreateStepHeaderParagraph(string title, string statusLabel, string statusHex)
+    private static Paragraph CreateStepHeaderParagraph(string title, string statusLabel, string statusHex, CultureInfo uiCulture)
     {
         var pProps = new ParagraphProperties(
             new SpacingBetweenLines { Before = "140", After = "60" },
@@ -161,7 +177,7 @@ public sealed class WordReportService
 
         var titleRun = new Run(
             new RunProperties(
-                new RunFonts { Ascii = "Segoe UI", HighAnsi = "Segoe UI" },
+                CreateRunFonts(),
                 new FontSize { Val = "22" },
                 new Bold(),
                 new Color { Val = "0F172A" }),
@@ -169,17 +185,21 @@ public sealed class WordReportService
 
         var statusRun = new Run(
             new RunProperties(
-                new RunFonts { Ascii = "Segoe UI", HighAnsi = "Segoe UI" },
+                CreateRunFonts(),
                 new FontSize { Val = "20" },
                 new Bold(),
                 new Color { Val = statusHex }),
-            new Text($"[{statusLabel.ToUpperInvariant()}]") { Space = SpaceProcessingModeValues.Preserve });
+            new Text($"[{statusLabel.ToUpper(uiCulture)}]") { Space = SpaceProcessingModeValues.Preserve });
 
         return new Paragraph(pProps, titleRun, statusRun);
     }
 
     private static Paragraph CreateSpacer(int after) =>
-        new(new ParagraphProperties(new SpacingBetweenLines { Before = "0", After = after.ToString() }));
+        new(new ParagraphProperties(new SpacingBetweenLines
+        {
+            Before = "0",
+            After = after.ToString(CultureInfo.InvariantCulture)
+        }));
 
     private static Table CreateKeyValueTable(IReadOnlyList<(string Key, string Value)> rows)
     {
@@ -204,7 +224,7 @@ public sealed class WordReportService
         return table;
     }
 
-    private static Table CreateSummaryKpiTable(int total, int pass, int fail, int blocked, int notRun, int screenshots)
+    private static Table CreateSummaryKpiTable(int total, int pass, int fail, int blocked, int notRun, int screenshots, CultureInfo uiCulture)
     {
         var table = new Table(new TableProperties(
             new TableWidth { Width = "5000", Type = TableWidthUnitValues.Pct },
@@ -217,18 +237,26 @@ public sealed class WordReportService
                 new InsideVerticalBorder { Val = BorderValues.Single, Size = 4, Color = "E2E8F0" })));
 
         var headerRow = new TableRow();
-        foreach (var h in new[] { "Total Steps", "Pass", "Fail", "Blocked", "Not Run", "Screenshots" })
+        foreach (var h in new[]
+        {
+            Strings.Get("ReportTotalSteps"),
+            Strings.Get("StatusPass"),
+            Strings.Get("StatusFail"),
+            Strings.Get("StatusBlocked"),
+            Strings.Get("StatusNotRun"),
+            Strings.Get("ReportScreenshots")
+        })
         {
             headerRow.Append(CreateCell(h, "833", "0F172A", bold: true, textHex: "FFFFFF", center: true));
         }
 
         var valRow = new TableRow();
-        valRow.Append(CreateCell(total.ToString(), "833", "FFFFFF", bold: true, textHex: "0F172A", center: true));
-        valRow.Append(CreateCell(pass.ToString(), "833", "DCFCE7", bold: true, textHex: "166534", center: true));
-        valRow.Append(CreateCell(fail.ToString(), "833", "FEE2E2", bold: true, textHex: "991B1B", center: true));
-        valRow.Append(CreateCell(blocked.ToString(), "833", "FEF3C7", bold: true, textHex: "92400E", center: true));
-        valRow.Append(CreateCell(notRun.ToString(), "833", "F1F5F9", bold: true, textHex: "475569", center: true));
-        valRow.Append(CreateCell(screenshots.ToString(), "833", "E0F2FE", bold: true, textHex: "0369A1", center: true));
+        valRow.Append(CreateCell(total.ToString("N0", uiCulture), "833", "FFFFFF", bold: true, textHex: "0F172A", center: true));
+        valRow.Append(CreateCell(pass.ToString("N0", uiCulture), "833", "DCFCE7", bold: true, textHex: "166534", center: true));
+        valRow.Append(CreateCell(fail.ToString("N0", uiCulture), "833", "FEE2E2", bold: true, textHex: "991B1B", center: true));
+        valRow.Append(CreateCell(blocked.ToString("N0", uiCulture), "833", "FEF3C7", bold: true, textHex: "92400E", center: true));
+        valRow.Append(CreateCell(notRun.ToString("N0", uiCulture), "833", "F1F5F9", bold: true, textHex: "475569", center: true));
+        valRow.Append(CreateCell(screenshots.ToString("N0", uiCulture), "833", "E0F2FE", bold: true, textHex: "0369A1", center: true));
 
         table.Append(headerRow);
         table.Append(valRow);
@@ -244,7 +272,7 @@ public sealed class WordReportService
         }
 
         var runProps = new RunProperties(
-            new RunFonts { Ascii = "Segoe UI", HighAnsi = "Segoe UI" },
+            CreateRunFonts(),
             new FontSize { Val = "19" },
             new Color { Val = textHex });
         if (bold) runProps.Append(new Bold());
@@ -278,7 +306,6 @@ public sealed class WordReportService
             pxH = Math.Max(1, bmp.Height);
         }
 
-        // Max width 6.7 inches = 6,126,480 EMUs (914,400 EMU per inch)
         const long maxEmuW = 6_126_480L;
         const long maxEmuH = 4_200_000L;
         long emuW = pxW * 9525L;
