@@ -6,43 +6,58 @@ import Layout from '../layouts/Layout.astro';
   <main>
     <a class="back-link" href="/">← Back to TestProof Studio</a>
     <h1>TestProof Studio Privacy Policy</h1>
-    <p>This policy covers the TestProof Studio desktop app for Windows.</p>
+    <p>Effective December 4, 2026. This policy covers the TestProof Studio Windows desktop app and this product website.</p>
 
-    <h2>Data the app uses</h2>
+    <h2>Information used by the desktop app</h2>
     <p>
       TestProof Studio uses the workbooks you import, the screenshots you capture, and the notes,
       verdicts, annotations and other details you enter to create test evidence and reports. A
       screenshot can contain any information visible in the window, screen or region you choose.
+      Review the target screen before capturing it.
     </p>
     <p>
       Capture records include a timestamp, window title and tester ID. The tester ID initially uses
-      your Windows account name and can be changed in Settings. Settings also let you turn off
-      the optional metadata footer on exported images. If you activate a license, the app saves
-      the license key and licensee name locally.
+      your Windows account name and can be changed in Settings. The optional exported-image footer
+      can include this metadata. If you activate a license, the app stores the license key and
+      licensee name locally.
     </p>
 
-    <h2>Storage and sharing</h2>
+    <h2>Storage, network use and sharing</h2>
     <p>
-      The app saves working copies of workbooks, original screenshots and its session database
-      in your Windows user profile. It has no account sign-in, telemetry or background upload.
-      The publisher does not receive your test data through the app.
+      The app stores its database, working workbook copies, screenshots and session data in
+      <code>%LOCALAPPDATA%\TestProofStudio</code>. Exports are written to the folder you choose.
+      The app has no sign-in, advertising, analytics or telemetry and makes no app-level network
+      requests. It does not upload your workbook or screenshot data to the publisher. Windows
+      connects to Microsoft services as needed to download or update Store apps.
     </p>
     <p>
-      Exports are written to the folder you choose. TestProof Studio preserves the original local
-      screenshot when you add blur or redaction. Review exported files before sharing them,
-      including imported worksheet content, report text and capture metadata.
+      The app preserves the original screenshot when you add blur or redaction. Review exported
+      files before sharing them, including workbook content, report text and capture metadata.
+    </p>
+    <p>
+      This product website separately loads Paddle's JavaScript library from
+      <code>cdn.paddle.com</code>. The checkout in the current website source is not configured
+      with a live Paddle token or production price IDs. If checkout is enabled later, payment
+      information will be handled by Paddle under its own privacy terms.
     </p>
 
     <h2>Retention and removal</h2>
     <p>
       The app keeps local data so you can resume sessions. You can remove individual screenshots
-      in the app. To remove all app data, close the app and remove its data from your Windows
-      user profile. Exported files and original workbooks are managed separately in the folders
-      where you saved them.
+      in the app. To remove the app's local data, close it and delete
+      <code>%LOCALAPPDATA%\TestProofStudio</code>. Exported files and original workbooks remain
+      in the folders where you saved them and must be removed separately.
+    </p>
+
+    <h2>Children</h2>
+    <p>
+      TestProof Studio is a business QA and UAT tool and is not designed for children. The publisher
+      does not knowingly collect children's personal information through the desktop app.
     </p>
 
     <h2>Contact</h2>
-    <p>For privacy questions, use the publisher support contact on the TestProof Studio Microsoft Store listing.</p>
+    <p>For privacy questions, contact <a href="mailto:pete.studioz.ai@gmail.com">pete.studioz.ai@gmail.com</a>.</p>
+    <p>For product help, visit the <a href="/support/">support page</a>.</p>
   </main>
 </Layout>
 
@@ -52,4 +67,6 @@ import Layout from '../layouts/Layout.astro';
   h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; margin-bottom: 12px; }
   h2 { font-size: 1.25rem; margin: 28px 0 8px; }
   p { color: var(--muted); margin-bottom: 12px; }
+  code { color: var(--text); overflow-wrap: anywhere; }
+  main a:not(.back-link) { color: var(--accent); text-decoration: underline; }
 </style>

@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="TestProof Studio Support" description="Support information for the TestProof Studio Windows app.">
+  <main>
+    <a class="back-link" href="/">← Back to TestProof Studio</a>
+    <h1>TestProof Studio Support</h1>
+    <p>For help with TestProof Studio, email <a href="mailto:pete.studioz.ai@gmail.com">pete.studioz.ai@gmail.com</a>.</p>
+
+    <h2>Help us investigate</h2>
+    <p>Include your app version, Windows version, the steps that led to the issue and any error message you saw.</p>
+    <p>Do not attach client workbooks, screenshots, license keys or other confidential information unless you have removed sensitive content and intend to share it.</p>
+
+    <h2>Privacy</h2>
+    <p>Review the <a href="/privacy/">TestProof Studio privacy policy</a> for information about local storage and data handling.</p>
+  </main>
+</Layout>
+
+<style>
+  main { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px; }
+  .back-link { display: inline-block; color: var(--accent); font-size: 0.92rem; font-weight: 600; margin-bottom: 18px; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); line-height: 1.2; margin-bottom: 12px; }
+  h2 { font-size: 1.25rem; margin: 28px 0 8px; }
+  p { color: var(--muted); margin-bottom: 12px; }
+  main a:not(.back-link) { color: var(--accent); text-decoration: underline; }
+</style>

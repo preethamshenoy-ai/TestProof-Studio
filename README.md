@@ -17,6 +17,7 @@ Offline Windows QA & UAT screenshot evidence workbench built on **.NET 10**, **W
 - `tests/TestProofStudio.Tests` — xUnit integration & unit tests
 - `packaging/Package.appxmanifest` & `scripts/build-msix.ps1` — Windows x64 MSIX packaging
 - `website/` — Astro landing page with a Paddle checkout scaffold
+- `STORE-UPLOAD-PROCEDURE.md` — current Microsoft Store readiness record and remaining publisher actions
 
 ## Build, Test & Package
 
